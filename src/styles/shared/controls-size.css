@@ -1,0 +1,25 @@
+/* Tamaño consistente para inputs y selects PrimeNG */
+.p-inputtext,
+.p-dropdown,
+.p-multiselect {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+/* Ajusta el padding interno del input */
+.p-inputtext {
+  padding: 0.75rem 0.9rem !important;
+}
+
+/* Dropdown y Multiselect --> alineación y padding */
+.p-dropdown .p-dropdown-label,
+.p-multiselect .p-multiselect-label {
+  padding: 0.75rem 0.9rem !important;
+}
+
+/* Iconos alineados */
+.p-dropdown .p-dropdown-trigger,
+.p-multiselect .p-multiselect-trigger {
+  width: 3rem;
+}

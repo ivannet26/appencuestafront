@@ -1,0 +1,125 @@
+
+@media (max-width: 1024px) {
+  /* reduce espacio */
+  .encuesta-form {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  section {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .encuesta-form > .flex {
+    align-items: stretch; 
+  }
+
+  .encuesta-form .max-w-md {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* botones uno debajo del otro y 100% ancho */
+  .encuesta-form .flex.gap-3 {
+    flex-direction: column;
+  }
+
+  .encuesta-form .flex.gap-3 .p-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .p-dropdown,
+  .p-multiselect {
+    width: 100% !important;
+  }
+
+  .tenencia-item {
+    width: 100%;
+  }
+
+  .tenencia-item:hover {
+  background: rgba(37, 99, 235, 0.06);
+  border-radius: 8px;
+}
+}
+
+
+@media (max-width: 1024px) {
+  /* reduce espacio */
+  .encuesta-form {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  section {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .encuesta-form > .flex {
+    align-items: stretch; 
+  }
+
+  .encuesta-form .max-w-md {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* botones uno debajo del otro y 100% ancho */
+  .encuesta-form .flex.gap-3 {
+    flex-direction: column;
+  }
+
+  .encuesta-form .flex.gap-3 .p-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .p-dropdown,
+  .p-multiselect {
+    width: 100% !important;
+  }
+
+  .checkbox-item {
+    width: 100%;
+  }
+
+  .checkbox-item:hover {
+  background: rgba(37, 99, 235, 0.06);
+  border-radius: 8px;
+}
+}
+
+.signature-box {
+  border: 1px solid #d1d5db; 
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.signature-canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+  touch-action: none;
+}
+
+.signature-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.campo{
+  margin-bottom: 2rem;
+}

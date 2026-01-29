@@ -1,0 +1,950 @@
+<p-toast></p-toast>
+<form class="encuesta-form grid gap-8" (ngSubmit)="onSubmit()">
+<div class="min-h-screen bg-gray-100 flex justify-center p-4 sm:p-8">
+  <section class="w-full max-w-4xl bg-white rounded-lg border border-gray-300 shadow-lg
+           px-6 py-10 sm:px-12 sm:py-14">
+    <header class="text-center mb-10">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
+        Proyecto_Chagual_v1
+      </h1>
+    </header>
+      <!-- codigo -->
+      <div class="flex flex-col items-center campo">
+        <div class="w-full max-w-md">
+          <label class="block text-sm font-bold text-gray-900 mb-3">Código</label>
+          <input pInputText class="w-full" type="text" placeholder="Ingrese código" />
+        </div>
+      </div>
+
+      <!-- telefono -->
+      <div class="flex flex-col items-center campo ">
+        <div class="w-full max-w-md">
+          <label class="block text-sm font-bold text-gray-900 mb-3">Teléfono de Contacto</label>
+          <input pInputText class="w-full" type="tel" inputmode="numeric" placeholder="Ej: 999999999" />
+        </div>
+      </div>
+
+      <!-- centros poblados -->
+      <div class="flex flex-col items-center campo">
+        <div class="w-full max-w-md">
+          <label class="block text-sm font-bold text-gray-900 mb-3">Centros Poblados</label>
+          <p-multiSelect
+          [options]="centrosPoblados"
+          [(ngModel)]="centrosSeleccionados"
+          name="centrosSeleccionados"
+          optionLabel="nombre"
+          optionValue="id"
+          [filter]="true"
+          filterBy="nombre"
+          [showToggleAll]="true"
+          display="chip"
+          placeholder="Selecciona uno o varios"
+          styleClass="w-full"
+          ></p-multiSelect>
+
+        </div>
+      </div>
+
+      <!-- nombres y apellidos -->
+       <div class="flex flex-col items-center campo">
+        <div class="w-full max-w-md">
+            <label class="block text-sm font-bold text-gray-900 mb-3">
+                Nombres y Apellidos del Jefe o Jefa de Hogar
+            </label>
+            <input
+            pInputText
+            class="w-full"
+            type="text"
+            placeholder="Ingrese nombres y apellidos"
+            [(ngModel)]="jefeHogarNombres"
+            name="jefeHogarNombres"
+          />
+        </div>
+       </div>
+
+       <!-- dni -->
+        <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">DNI</label>
+                <input
+                pInputText
+                class="w-full"
+                type="text"
+                inputmode="numeric"
+                maxlength="8"
+                placeholder="Ingrese DNI"
+                [(ngModel)]="dni"
+                name="dni"
+          />
+            </div>
+        </div>
+
+        <!-- ¿QUÉ USO LE DA AL ÁREA AFECTADA? -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Qué uso le da al Área Afectada?
+                </label>
+
+                <div class="flex gap-3 mb-4">
+                    <button
+                    type="button"
+                    pButton
+                    class="p-button p-button-primary"
+                    [label]="isRecording ? 'Stop Recording' : 'Start Recording'"
+                    [icon]="isRecording ? 'pi pi-stop' : 'pi pi-microphone'"
+                    (click)="isRecording ? stopRecording() : startRecording()"
+                    [disabled]="isUploading || (!supportsRecording && !isRecording)"
+                    ></button>
+                    
+                    <button
+                    type="button"
+                    pButton
+                    label="Upload audio File"
+                    icon="pi pi-upload"
+                    class="p-button p-button-info"
+                    (click)="audioInput.click()"
+                    [disabled]="isUploading"
+                    ></button>
+                    
+                    <input
+                    #audioInput
+                    type="file"
+                    accept="audio/*"
+                    hidden
+                    (change)="onAudioSelected($event)"
+                    />
+                </div>
+                
+                <small *ngIf="!supportsRecording" class="text-orange-600 block mb-2">
+                    Tu navegador no soporta grabación directa. Usa “Upload audio file”.
+                </small>
+                
+                <div *ngIf="audioUrl" class="mb-4 p-3 border rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-semibold">Audio adjunto</span>
+                        <button type="button" class="text-sm text-red-600" (click)="clearAudio()">Quitar</button>
+                    </div>
+                    <audio [src]="audioUrl" controls class="w-full"></audio>
+                </div>
+
+
+                <!-- MultiSelect con checkbox -->
+                 <p-multiSelect
+                 [options]="usosArea"
+                 [(ngModel)]="usosAreaSeleccionados"
+                 name="usosAreaSeleccionados"
+                 optionLabel="nombre"
+                 optionValue="id"
+                 [filter]="false"
+                 [showToggleAll]="true"
+                 display="chip"
+                 placeholder="Selecciona uno o varios"
+                 styleClass="w-full"
+                 (onChange)="handleOtroMultiChange(usosAreaSeleccionados, USO_AREA_OTRO_ID, 'usosAreaOtroTexto')"
+                 ></p-multiSelect>
+
+                 <div *ngIf="isOtroSelected(usosAreaSeleccionados, USO_AREA_OTRO_ID)" class="mt-4">
+                    <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                    <input
+                    pInputText
+                    class="w-full"
+                    type="text"
+                    placeholder="Especifique..."
+                    [(ngModel)]="usosAreaOtroTexto"
+                    name="usosAreaOtroTexto"
+                    />
+                 </div>
+            </div>
+         </div>
+
+
+        <!-- Tenencia de edificación -->
+          <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    Tendencia de Edificación
+                </label>
+
+                <p-dropdown
+                [options]="tenencias"
+                [(ngModel)]="tenenciaSeleccionada"
+                name="tenenciaSeleccionada"
+                optionLabel="nombre"
+                optionValue="id"
+                [showClear]="true"
+                placeholder="Selecciona"
+                styleClass="w-full"
+                (onChange)="handleOtroChange(tenenciaSeleccionada, TENENCIA_OTRO_ID, 'tenenciaOtroTexto')"
+                ></p-dropdown>
+
+                <div *ngIf="tenenciaSeleccionada === TENENCIA_OTRO_ID" class="mt-4">
+                    <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                    <input pInputText class="w-full"
+                    [(ngModel)]="tenenciaOtroTexto"
+                    name="tenenciaOtroTexto"
+                    placeholder="Especifique..." />
+                </div>
+          </div>
+          </div>
+
+        <!-- N° TOTAL DE AMBIENTES -->
+           <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    N° Total de Ambientes
+                </label>
+
+                <input
+                pInputText
+                class="w-full"
+                type="number"
+                min="0"
+                step="1"
+                placeholder=""
+                [(ngModel)]="totalAmbientes"
+                name="totalAmbientes"
+                />
+            </div>
+           </div>
+
+
+           <!-- AÑOS DE CONSTRUCCIÓN -->
+            <div class="flex flex-col items-center campo">
+                <div class="w-full max-w-md">
+                    <label class="block text-sm font-bold text-gray-900 mb-3">
+                        ¿Cuántos años de Construcción tiene la Edificación?
+                    </label>
+
+                    <input
+                    pInputText
+                    class="w-full"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    [(ngModel)]="aniosConstruccion"
+                    name="aniosConstruccion"
+                    />
+                </div>
+            </div>
+
+            <!-- AGUA PROVIENE DE -->
+             <div class="flex flex-col items-center campo">
+                <div class="w-full max-w-md">
+                    <label class="block text-sm font-bold text-gray-900 mb-3">
+                        ¿El Agua que Utiliza en la Edificación proviene de?
+                    </label>
+
+                   <div class="flex flex-col gap-3">
+                    <div class="checkbox-item" *ngFor="let a of aguaOpciones">
+                        <p-checkbox
+                        [binary]="true"
+                        [(ngModel)]="a.selected"
+                        name="agua_{{ a.id }}"></p-checkbox>
+                        <span class="text-gray-900">{{ a.nombre }}</span>
+                    </div>
+                   </div>
+
+                </div>
+             </div>
+
+             <!-- ¿LA EDIFICACIÓN TIENE DESAGÜE? -->
+              <div class="flex flex-col items-center campo">
+                <div class="w-full max-w-md">
+                    <label class="block text-sm font-bold text-gray-900 mb-3">
+                        ¿La Edificación tiene Desagüe?
+                    </label>
+
+                    <div class="flex flex-col gap-3">
+                        <div class="radio-item">
+                            <p-radioButton
+                            name="desague"
+                            [value]="true"
+                            [(ngModel)]="desague"
+                            inputId="desague_si"
+                            ></p-radioButton>
+                            <label for="desague_si" class="text-gray-900">Sí</label>
+                        </div>
+
+                        <div class="radio-item">
+                            <p-radioButton
+                            name="desague"
+                            [value]="false"
+                            [(ngModel)]="desague"
+                            inputId="desague_no"
+                            ></p-radioButton>
+                            <label for="desague_no" class="text-gray-900">No</label>
+                        </div>
+                    </div>
+                </div>
+              </div>
+
+              <!-- ¿DÓNDE REALIZA SUS NECESIDADES FISIOLÓGICAS? -->
+               <div class="flex flex-col items-center campo">
+                <div class="w-full max-w-md">
+                    <label class="block text-sm font-bold text-gray-900 mb-3">
+                        ¿Dónde realiza sus Necesidades Fisiológicas?
+                    </label>
+
+                    <p-dropdown
+                    [options]="necesidadesOpciones"
+                    [(ngModel)]="necesidadSeleccionada"
+                    name="necesidadSeleccionada"
+                    optionLabel="nombre"
+                    optionValue="id"
+                    [showClear]="true"
+                    placeholder="Selecciona"
+                    styleClass="w-full"
+                    (onChange)="handleOtroChange(necesidadSeleccionada, NECESIDAD_OTRO_ID, 'necesidadOtroTexto')"
+                    ></p-dropdown>
+
+                    <div *ngIf="necesidadSeleccionada === NECESIDAD_OTRO_ID" class="mt-4">
+                        <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                        <input
+                        pInputText
+                        class="w-full"
+                        [(ngModel)]="necesidadOtroTexto"
+                        name="necesidadOtroTexto"
+                        placeholder="Especifique..."
+                        />
+                    </div>
+                </div>
+               </div>
+
+               <!-- ¿QUÉ TIPO DE ALUMBRADO UTILIZA? -->
+                <div class="flex flex-col items-center campo">
+                     <div class="w-full max-w-md">
+                        <label class="block text-sm font-bold text-gray-900 mb-3">
+                            ¿Qué tipo de Alumbrado utiliza?
+                        </label>
+
+                         <p-multiSelect
+                         [options]="alumbradoOpciones"
+                         [(ngModel)]="alumbradoSeleccionados"
+                         name="alumbradoSeleccionados"
+                         optionLabel="nombre"
+                         optionValue="id"
+                         [filter]="false"
+                         [showToggleAll]="true"
+                         display="chip"
+                         placeholder="Selecciona uno o varios"
+                         styleClass="w-full"
+                         (onChange)="handleOtroMultiChange(alumbradoSeleccionados, ALUMBRADO_OTRO_ID, 'alumbradoOtroTexto')"
+                         ></p-multiSelect>
+
+                         <div *ngIf="isOtroSelected(alumbradoSeleccionados, ALUMBRADO_OTRO_ID)" class="mt-4">
+                            <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                            <input
+                            pInputText
+                            class="w-full"
+                            type="text"
+                            placeholder="Especifique..."
+                            [(ngModel)]="alumbradoOtroTexto"
+                            name="alumbradoOtroTexto"
+                            />
+                         </div>
+
+                    </div>
+                </div>
+
+                <!-- ¿QUÉ SERVICIOS TIENE LA EDIFICACIÓN? -->
+                 <div class="flex flex-col items-center campo">
+                    <div class="w-full max-w-md">
+                        <label class="block text-sm font-bold text-gray-900 mb-3">
+                            ¿Qué servicios tiene la Edificación?
+                        </label>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="checkbox-item" *ngFor="let s of serviciosEdificacion">
+                                <p-checkbox
+                                [binary]="true"
+                                [(ngModel)]="s.selected"
+                                name="servicio_{{ s.id }}"
+                                ></p-checkbox>
+                                <span class="text-gray-900">{{ s.nombre }}</span>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+
+                 <!-- NIVEL DE ESTUDIOS ALCANZADO -->
+                  <div class="flex flex-col items-center campo">
+                    <div class="w-full max-w-md">
+                       <label class="block text-sm font-bold text-gray-900 mb-3">
+                        Nivel de estudios alcanzado
+                    </label> 
+
+                    <p-dropdown
+                    [options]="nivelesEstudio"
+                    [(ngModel)]="nivelEstudioSeleccionado"
+                    name="nivelEstudioSeleccionado"
+                    optionLabel="nombre"
+                    optionValue="id"
+                    [showClear]="true"
+                    placeholder="Selecciona"
+                    styleClass="w-full"
+                    (onChange)="handleOtroChange(nivelEstudioSeleccionado, NIVEL_ESTUDIO_OTRO_ID, 'nivelEstudioOtroTexto')"
+                    ></p-dropdown>
+
+                    <div *ngIf="nivelEstudioSeleccionado === NIVEL_ESTUDIO_OTRO_ID" class="mt-4">
+                        <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                        <input
+                        pInputText
+                        class="w-full"
+                        type="text"
+                        placeholder="Especifique..."
+                        [(ngModel)]="nivelEstudioOtroTexto"
+                        name="nivelEstudioOtroTexto"
+                        />
+                    </div>
+                  </div>
+                  </div>
+
+                  <!-- ¿EXISTEN CENTROS EDUCATIVOS CERCANOS AL LUGAR DONDE VIVE? -->
+                   <div class="flex flex-col items-center campo">
+                    <div class="w-full max-w-md">
+                        <label class="block text-sm font-bold text-gray-900 mb-3">
+                            ¿Existen centros educativos cercanos al lugar donde vive?
+                        </label>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="radio-item">
+                                <p-radioButton 
+                                name="centrosEdu" 
+                                [value]="true" 
+                                [(ngModel)]="centrosEducativosCercanos" 
+                                inputId="centrosEdu_si">
+                                </p-radioButton>
+                               <label for="centrosEdu_si" class="text-gray-900">Sí</label>
+                            </div>
+
+                            <div class="radio-item">
+                                <p-radioButton 
+                                name="centrosEdu" 
+                                [value]="false" 
+                                [(ngModel)]="centrosEducativosCercanos" 
+                                inputId="centrosEdu_no"
+                                >
+                                </p-radioButton>
+                                <label for="centrosEdu_no" class="text-gray-900">No</label>
+                            </div>
+                        </div>
+                    </div>
+                   </div>
+
+                   <!-- TIEMPO DE ACCESO -->
+                    <div class="flex flex-col items-center campo">
+                        <div class="w-full max-w-md">
+                            <label class="block text-sm font-bold text-gray-900 mb-3">
+                                Tiempo de Acceso
+                            </label>
+
+                            <div class="flex flex-col gap-3">
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="tiempoA" 
+                                    [value]="true" 
+                                    [(ngModel)]="tiempoAcceso" 
+                                    inputId="tiempoA_hora"></p-radioButton>
+                                    <label for="tiempoA_hora" class="text-gray-900">Hora</label>
+                                </div>
+
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="tiempoA" 
+                                    [value]="false" 
+                                    [(ngModel)]="tiempoAcceso" 
+                                    inputId="tiempoA_minutos"></p-radioButton>
+                                    <label for="tiempoA_minutos" class="text-gray-900">Minutos</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ¿SUFRIÓ ALGÚN SÍNTOMA ENFERMEDAD O ACCIDENTE EN LAS ÚLTIMAS 4 SEMANAS? -->
+                     <div class="flex flex-col items-center campo">
+                        <div class="w-full max-w-md">
+                            <label class="block text-sm font-bold text-gray-900 mb-3">
+                                ¿Sufrió algún síntoma enfermedad o accidente en las últimas 4 semanas?
+                            </label>
+
+                            <div class="flex flex-col gap-3">
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="sintoma" 
+                                    [value]="true"
+                                    [(ngModel)]="sintomaUltimas4Semanas" 
+                                    inputId="sintoma_si"></p-radioButton>
+                                    <label for="sintoma_si" class="text-gray-900">Sí</label>
+                                </div>
+
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="sintoma" 
+                                    [value]="false" 
+                                    [(ngModel)]="sintomaUltimas4Semanas" 
+                                    inputId="sintoma_no"></p-radioButton>
+                                    <label for="sintoma_no" class="text-gray-900">No</label>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+
+                    <!-- ¿CUENTA CON ESTABLECIMIENTOS DE SALUD CERCANOS? -->
+                     <div class="flex flex-col items-center campo">
+                        <div class="w-full max-w-md">
+                            <label class="block text-sm font-bold text-gray-900 mb-3">
+                                ¿Cuenta con establecimientos de salud cercanos?
+                            </label>
+
+                            <div class="flex flex-col gap-3">
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="estableSalud" 
+                                    [value]="true" 
+                                    [(ngModel)]="saludCercanos" 
+                                    inputId="estableSalud_si"></p-radioButton>
+                                    <label for="estableSalud_si" class="text-gray-900">Sí</label>
+                                </div>
+
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="estableSalud" 
+                                    [value]="false" 
+                                    [(ngModel)]="saludCercanos" 
+                                    inputId="estableSalud_no"></p-radioButton>
+                                    <label for="estableSalud_no" class="text-gray-900">No</label>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+
+                     <!-- ¿CUÁNTO TIEMPO DEMORA PARA TRASLADARSE AL ESTABLECIMIENTO DE SALUD MÁS CERCANO A PIE? -->
+                      <div class="flex flex-col items-center campo">
+                        <div class="w-full max-w-md">
+                            <label class="block text-sm font-bold text-gray-900 mb-3">
+                                ¿Cuánto tiempo demora para trasladarse al establecimiento de salud más cercano a pie?
+                            </label>
+
+                            <div class="flex flex-col gap-3">
+                                 <div class="radio-item">
+                                    <p-radioButton 
+                                    name="tiempoB" 
+                                    [value]="true" 
+                                    [(ngModel)]="trasladoPie" 
+                                    inputId="tiempoB_hora"></p-radioButton>
+                                    <label for="tiempoB_hora" class="text-gray-900">Hora</label>
+                                </div>
+
+                                <div class="radio-item">
+                                    <p-radioButton 
+                                    name="tiempoB" 
+                                    [value]="false" 
+                                    [(ngModel)]="trasladoPie" 
+                                    inputId="tiempoB_minutos"></p-radioButton>
+                                    <label for="tiempoB_minutos" class="text-gray-900">Minutos</label>
+                                </div>
+                            </div>
+                        </div>
+                      </div>
+
+        <!-- ¿DÓNDE SE ATIENDE EN CASO DE ENFERMEDAD O EMERGENCIA? -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Dónde se atiende en caso de enfermedad o emergencia?
+                </label>
+
+                <p-multiSelect
+                [options]="atencionEmergenciaOpciones"
+                [(ngModel)]="atencionEmergenciaSeleccionada"
+                name="atencionEmergenciaSeleccionada"
+                optionLabel="nombre"
+                optionValue="id"
+                [filter]="false"
+                [showToggleAll]="true"
+                display="chip"
+                placeholder="Selecciona uno o varios"
+                styleClass="w-full"
+                (onChange)="handleOtroMultiChange(atencionEmergenciaSeleccionada, ATENCION_EMERGENCIA_OTRO_ID, 'atencionEmergenciaOtroTexto')"
+                ></p-multiSelect>
+
+                <div *ngIf="isOtroSelected(atencionEmergenciaSeleccionada, ATENCION_EMERGENCIA_OTRO_ID)" class="mt-4">
+                    <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                    <input
+                    pInputText
+                    class="w-full"
+                    type="text"
+                    placeholder="Especifique..."
+                    [(ngModel)]="atencionEmergenciaOtroTexto"
+                    name="atencionEmergenciaOtroTexto"
+                    />
+                </div>
+
+            </div>
+         </div>
+
+         <!-- ¿CUÁL ES SU OCUPACIÓN PRINCIPAL? -->
+          <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Cuál es su ocupación principal?
+                </label>
+
+                <p-dropdown
+                [options]="ocupacionPrincipalOpciones"
+                [(ngModel)]="ocupacionPrincipalSeleccionada"
+                name="ocupacionPrincipalSeleccionada"
+                optionLabel="nombre"
+                optionValue="id"
+                [showClear]="true"
+                placeholder="Selecciona"
+                styleClass="w-full"
+                (onChange)="handleOtroChange(ocupacionPrincipalSeleccionada, OCUPACION_PRINCIPAL_OTRO_ID, 'ocupacionPrincipalOtroTexto')"
+                ></p-dropdown>
+
+                <div *ngIf="ocupacionPrincipalSeleccionada === OCUPACION_PRINCIPAL_OTRO_ID" class="mt-4">
+                    <label class="block text-sm font-bold text-gray-900 mb-2">Especifique</label>
+                    <input
+                    pInputText
+                    class="w-full"
+                    type="text"
+                    placeholder="Especifique..."
+                    [(ngModel)]="ocupacionPrincipalOtroTexto"
+                    name="ocupacionPrincipalOtroTexto"
+                    />
+                </div>
+            </div>
+          </div>
+
+          <!-- ¿DESARROLLA ALGUNA OCUPACIÓN SECUNDARIA? -->
+           <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Desarrolla alguna ocupación secundaria?
+                </label>
+                <div class="flex flex-col gap-3">
+                    <div class="radio-item">
+                        <p-radioButton 
+                        name="ocuSecundaria" 
+                        [value]="true" 
+                        [(ngModel)]="ocupacionSecundaria" 
+                        inputId="ocuSecundaria_si"></p-radioButton>
+                        <label for="ocuSecundaria_si" class="text-gray-900">Sí</label>
+                    </div>
+                    
+                    <div class="radio-item">
+                        <p-radioButton 
+                        name="ocuSecundaria" 
+                        [value]="false" 
+                        [(ngModel)]="ocupacionSecundaria" 
+                        inputId="ocuSecundaria_no"></p-radioButton>
+                        <label for="ocuSecundaria_no" class="text-gray-900">No</label>
+                    </div>
+                </div>
+            </div>
+           </div>
+
+
+          <!-- ¿CUÁL ES LA FRECUENCIA DE OBTENCIÓN DE INGRESO? -->
+           <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Cuál es la frecuencia de obtención de ingreso?
+                </label>
+                <div class="flex flex-col gap-3">
+                    <div class="checkbox-item" *ngFor="let f of frecuenciaIngresoOpciones">
+                        <p-checkbox
+                        [binary]="true"
+                        [(ngModel)]="f.selected"
+                        (ngModelChange)="toggleSingle(frecuenciaIngresoOpciones, f)"
+                        name="frecuenciaIngreso_{{ f.id }}"
+                        ></p-checkbox>
+                        <span class="text-gray-900">{{ f.nombre }}</span>
+                    </div>
+                </div>
+            </div>
+           </div>
+
+
+        <!-- ¿CUÁL ES EL TIPO DE RIEGO DE LAS TIERRAS? -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Cuál es el tipo de riego de las tierras?
+                </label>
+
+                <div class="flex flex-col gap-3">
+                    <div class="checkbox-item" *ngFor="let r of riegoOpciones">
+                        <p-checkbox
+                        [binary]="true"
+                        [(ngModel)]="r.selected"
+                        (ngModelChange)="toggleSingle(riegoOpciones, r)"
+                        name="riego_{{ r.id }}"
+                        ></p-checkbox>
+                        <span class="text-gray-900">{{ r.nombre }}</span>
+                    </div>
+                </div>
+            </div>
+         </div>
+
+        
+         <!-- ¿CUÁNTO ES EL TOTAL DE LA PRODUCCIÓN AGRÍCOLA? -->
+          <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Cuánto es el total de la producción agrícola?
+                </label>
+
+                <input
+                pInputText
+                class="w-full"
+                type="number"
+                min="0"
+                step="1"
+                [(ngModel)]="produccionAgricolaTotal"
+                name="produccionAgricolaTotal"
+                />
+            </div>
+          </div>
+
+
+        <!-- ¿VENDE ALGUNO DE SUS CULTIVOS? -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    ¿Vende alguno de sus cultivos?
+                </label>
+
+                <div class="flex flex-col gap-3">
+                    <div class="radio-item">
+                        <p-radioButton 
+                        name="cultivos" 
+                        [value]="true" 
+                        [(ngModel)]="vendeCultivos" 
+                        inputId="cultivos_si"></p-radioButton>
+                        <label for="cultivos_si" class="text-gray-900">Sí</label>
+                    </div>
+                    
+                    <div class="radio-item">
+                        <p-radioButton 
+                        name="cultivos" 
+                        [value]="false" 
+                        [(ngModel)]="vendeCultivos" 
+                        inputId="cultivos_no"></p-radioButton>
+                        <label for="cultivos_no" class="text-gray-900">No</label>
+                    </div>
+                </div>
+            </div>
+         </div>
+
+
+        <!-- Firma -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    Tomar Foto
+                </label>
+
+                <div class="signature-box">
+                    <canvas
+                    #signatureCanvas
+                    class="signature-canvas"
+                    (pointerdown)="startSign($event)"
+                    (pointermove)="moveSign($event)"
+                    (pointerup)="endSign()"
+                    (pointerleave)="endSign()"
+                    ></canvas>
+                </div>
+
+                <div class="flex gap-3 mt-3">
+                    <button
+                    type="button"
+                    pButton
+                    icon="pi pi-refresh"
+                    class="p-button p-button-secondary signature-btn"
+                    (click)="clearSignature()"
+                    ></button>
+
+                    <button
+                    type="button"
+                    pButton
+                    icon="pi pi-download"
+                    class="p-button p-button-primary signature-btn"
+                    (click)="downloadSignature()"
+                    ></button>
+                </div>
+            </div>
+         </div>
+
+        <!-- COORDENADAS -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">
+                    Registrar coordenadas
+                </label>
+
+                <div class="grid gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Latitud (x.y °)</label>
+                        <input
+                        pInputText
+                        class="w-full"
+                        type="text"
+                        [value]="latitud ?? ''"
+                        readonly
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Longitud (x.y °)</label>
+                        <input
+                        pInputText
+                        class="w-full"
+                        type="text"
+                        [value]="longitud ?? ''"
+                        readonly
+                        />
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button
+                        type="button"
+                        pButton
+                        icon="pi pi-map-marker"
+                        label="Obtener ubicación"
+                        class="p-button-primary w-full"
+                        (click)="obtenerUbicacion()"
+                        ></button>
+
+                        <button
+                        type="button"
+                        pButton
+                        icon="pi pi-trash"
+                        class="p-button-secondary"
+                        (click)="limpiarUbicacion()"
+                        ></button>
+                    </div>
+
+                    <small *ngIf="ubicacionError" class="text-red-600">
+                        {{ ubicacionError }}
+                    </small>
+                </div>
+            </div>
+         </div>
+
+        <!-- REGISTRO DIGITAL DNI -->
+         <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">Registro digital DNI</label>
+
+                <div class="w-full border border-gray-300 rounded-md p-4 bg-white">
+                    <p class="text-gray-700">
+                        {{ dniFileName || 'Sin archivos seleccionados' }}
+                    </p>
+                </div>
+
+
+                <input
+                #dniInput
+                type="file"
+                accept="image/*"
+                capture="environment"
+                (change)="onDniFile($event)"
+                class="hidden"
+                />
+
+                <div class="flex gap-3 mt-3">
+                    <button
+                    type="button"
+                    pButton
+                    icon="pi pi-upload"
+                    label="Seleccionar archivo"
+                    class="p-button-primary flex-1"
+                    (click)="dniInput.click()"
+                    ></button>
+
+                    <button
+                    type="button"
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-secondary"
+                    [disabled]="!dniPreview"
+                    (click)="clearDni(dniInput)"
+                    ></button>
+                </div>
+
+                <img *ngIf="dniPreview" [src]="dniPreview" class="mt-3 w-full rounded-md border" />
+            </div>
+         </div>
+
+         <!-- TOMAR FOTO -->
+          <div class="flex flex-col items-center campo">
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-bold text-gray-900 mb-3">Tomar foto</label>
+
+                <div class="w-full border border-gray-300 rounded-md p-4 bg-white">
+                    <p class="text-gray-700">
+                        {{ fotoFileName || 'Sin archivos seleccionados' }}
+                    </p>
+                </div>
+
+
+                <input
+                #fotoInput
+                type="file"
+                accept="image/*"
+                capture="environment"
+                (change)="onFotoFile($event)"
+                class="hidden"
+                />
+
+                <div class="flex gap-3 mt-3">
+                    <button
+                    type="button"
+                    pButton
+                    icon="pi pi-camera"
+                    label="Tomar foto"
+                    class="p-button-primary mt-3 w-full"
+                    (click)="fotoInput.click()"
+                    ></button>
+
+                    <button
+                    type="button"
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-secondary"
+                    [disabled]="!fotoPreview"
+                    (click)="clearFoto(fotoInput)"
+                    ></button>
+                </div>
+
+                <img *ngIf="fotoPreview" [src]="fotoPreview" class="mt-3 w-full rounded-md border" />
+            </div>
+          </div>
+
+          <!-- BOTONES -->
+           <div class="flex justify-center mt-10 campo">
+            <div class="flex items-center gap-6">
+                <button
+                type="button"
+                pButton
+                icon="pi pi-pencil"
+                label="Save Draft"
+                class="p-button p-button-info px-6 py-3"
+                (click)="guardarBoton()"
+                ></button>
+
+                <button
+                type="submit"
+                pButton
+                icon="pi pi-check"
+                label="Submit"
+                class="p-button p-button-primary px-6 py-3"
+                ></button>
+            </div>
+           </div>
+  </section>
+</div>
+</form>

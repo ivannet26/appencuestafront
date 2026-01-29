@@ -1,1 +1,26 @@
-/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "primeicons/primeicons.css";
+
+
+
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol";
+    --primary-color: #2563eb;
+    --primary-color-text: #ffffff;
+}
+
+body {
+  font-family: var(--font-family);
+}
+
+
+@import "./styles/shared/botones.css";
+@import "./styles/shared/dropdownlist.css";
+@import "./styles/shared/checkbox.css";
+@import "./styles/shared/controls-size.css";
+@import "./styles/shared/radio-button.css";

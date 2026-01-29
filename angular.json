@@ -2,11 +2,12 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": false
   },
   "newProjectRoot": "projects",
   "projects": {
-    "encuesta-front": {
+    "encuesta": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -23,6 +24,10 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
+            "outputPath": "dist/encuesta",
+            "index": "src/index.html",
+            "polyfills": ["zone.js"],
+
             "assets": [
               {
                 "glob": "**/*",
@@ -61,10 +66,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "encuesta-front:build:production"
+              "buildTarget": "encuesta:build:production"
             },
             "development": {
-              "buildTarget": "encuesta-front:build:development"
+              "buildTarget": "encuesta:build:development"
             }
           },
           "defaultConfiguration": "development"

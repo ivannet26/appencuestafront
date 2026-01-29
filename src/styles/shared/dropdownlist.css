@@ -1,0 +1,53 @@
+/* Bordes azul en hover */
+.p-inputtext:enabled:hover,
+.p-dropdown:not(.p-disabled):hover,
+.p-multiselect:not(.p-disabled):hover {
+  border-color: #2563eb !important;
+}
+
+.p-inputtext:enabled:focus,
+.p-dropdown.p-focus,
+.p-multiselect.p-focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25) !important;
+}
+
+/* Selección azul (dropdown) */
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  background: rgba(37, 99, 235, 0.12) !important;
+  color: #111827 !important;
+}
+
+/* Selección azul (multiselect) */
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item.p-highlight {
+  background: rgba(37, 99, 235, 0.12) !important;
+  color: #111827 !important;
+}
+
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):hover,
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item:not(.p-highlight):hover {
+  background: rgba(37, 99, 235, 0.08) !important;
+}
+
+/* Fondo del item seleccionado (highlight) */
+.p-multiselect-option.p-highlight {
+  background: rgba(37, 99, 235, 0.12) !important;
+  color: #111827 !important;
+}
+
+/* Checkbox marcado (cuadrito verde -> azul) */
+.p-checkbox.p-checkbox-checked .p-checkbox-box {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+/* Ícono del check en blanco */
+.p-checkbox.p-checkbox-checked .p-checkbox-icon {
+  color: #ffffff !important;
+}
+
+/* Hover de opciones */
+.p-multiselect-option:not(.p-highlight):hover {
+  background: rgba(37, 99, 235, 0.08) !important;
+}
