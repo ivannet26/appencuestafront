@@ -74,7 +74,7 @@
   </ng-template>
 
   <div *ngIf="borradores.length === 0" class="empty">
-    No hay borradores.
+    No hay borradores
   </div>
 
   <ul *ngIf="borradores.length > 0" class="reg-list">
@@ -163,18 +163,72 @@
   </ng-template>
 
   <div *ngIf="enviados.length === 0" class="empty">
-    No hay enviados.
+    No hay enviados
   </div>
 
   <ul *ngIf="enviados.length > 0" class="reg-list">
-    <li *ngFor="let r of enviados" class="reg-item">
-      <div class="reg-item-title">{{ r.nombreRegistro }}</div>
-      <div class="reg-item-sub">{{ r.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
-    </li>
-  </ul>
+  <li *ngFor="let r of enviados" class="reg-item">
+    <div class="reg-item-title">{{ r.nombreRegistro }}</div>
+    <div class="reg-item-sub">{{ r.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
+
+    <div class="mt-2 flex gap-2">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-eye"
+        label="Ver"
+        class="p-button-success p-button-sm"
+        (click)="verRegistro(r)"
+      ></button>
+    </div>
+  </li>
+</ul>
+
 </p-panel>
 
 
     </div>
   </div>
 </div>
+
+<p-dialog
+  header="Vista previa del envío"
+  [(visible)]="previewVisible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '95vw', maxWidth: '520px' }"
+>
+  <ng-container *ngIf="preview?.datos; else sinDatos">
+    <div class="text-sm space-y-3">
+
+      <div><b>Nombre:</b> {{ preview.nombreRegistro }}</div>
+      <div><b>Fecha:</b> {{ preview.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
+
+      <hr />
+
+      <div><b>Código:</b> {{ preview.datos.codigo || '-' }}</div>
+      <div><b>Teléfono:</b> {{ preview.datos.telefono || '-' }}</div>
+      <div><b>DNI:</b> {{ preview.datos.dni || '-' }}</div>
+      <div><b>Jefe(a) de hogar:</b> {{ preview.datos.jefeHogarNombres || '-' }}</div>
+
+      <div>
+        <b>Centros Poblados:</b>
+        <div *ngIf="preview.datos.centrosSeleccionados?.length; else none">
+          <ul class="list-disc pl-5">
+            <li *ngFor="let id of preview.datos.centrosSeleccionados">{{ id }}</li>
+          </ul>
+        </div>
+        <ng-template #none>-</ng-template>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <ng-template #sinDatos>
+    <p class="text-sm text-gray-600">No hay datos guardados para este registro.</p>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cerrar" class="p-button-secondary" (click)="previewVisible=false"></button>
+  </ng-template>
+</p-dialog>

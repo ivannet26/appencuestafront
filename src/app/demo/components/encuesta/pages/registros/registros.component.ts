@@ -10,6 +10,7 @@ import { PanelModule } from 'primeng/panel';
 import { Registro } from '../../../model/Registro';
 import { RegistroService } from '../../../service/registro.service';
 import { ServicioSincronizacion } from '../../../service/servicio-sincronizacion.service';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-registros',
@@ -20,7 +21,8 @@ import { ServicioSincronizacion } from '../../../service/servicio-sincronizacion
       ButtonModule,
        TagModule, 
        DividerModule,
-      PanelModule],
+      PanelModule,
+    DialogModule],
   templateUrl: './registros.component.html',
   styleUrl: './registros.component.scss'
 })
@@ -33,6 +35,8 @@ export class RegistrosComponent {
   collapsedPendientes = true;
   collapsedEnviados = true;
 
+  previewVisible = false;
+  preview: any = null;
 
   constructor(
     private registroService: RegistroService,
@@ -59,11 +63,16 @@ export class RegistrosComponent {
     this.router.navigate(['/encuesta', id]);
   }
 
+  /*
   async enviarPendientes() {
     await this.sync.enviarPendientes();
     await this.cargarListas(); // refresca la pantalla
     alert('Pendientes enviados');
-  }
+  }*/
 
+  verRegistro(r: any) {
+  this.preview = r; 
+  this.previewVisible = true;
+}
 
 }
