@@ -152,3 +152,19 @@
     max-width: 420px;
   }
 }
+
+@media (max-width: 640px) {
+  :host ::ng-deep .cp-mobile-vertical .p-multiselect-label-container,
+  :host ::ng-deep .cp-mobile-vertical .p-multiselect-label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    white-space: normal !important;
+  }
+
+  :host ::ng-deep .cp-mobile-vertical .p-multiselect-token {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+}
