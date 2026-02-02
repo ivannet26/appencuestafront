@@ -123,3 +123,32 @@
 .campo{
   margin-bottom: 2rem;
 }
+
+
+/* Ajustes del toast para móvil y desktop */
+:host ::ng-deep .app-toast {
+  width: auto;
+}
+
+/* Contenedor del toast (PrimeNG) */
+:host ::ng-deep .app-toast .p-toast-message {
+  max-width: 92vw; 
+  width: 92vw; 
+  margin: 0 auto; 
+}
+
+/* permitir saltos de línea */
+:host ::ng-deep .app-toast .p-toast-detail,
+:host ::ng-deep .app-toast .p-toast-summary {
+  white-space: normal; 
+  overflow-wrap: anywhere; 
+  word-break: break-word;
+}
+
+
+@media (min-width: 640px) {
+  :host ::ng-deep .app-toast .p-toast-message {
+    width: 420px;
+    max-width: 420px;
+  }
+}

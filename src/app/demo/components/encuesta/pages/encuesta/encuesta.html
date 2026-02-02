@@ -1,4 +1,5 @@
-<p-toast></p-toast>
+<p-toast styleClass="app-toast"></p-toast>
+
 <form class="encuesta-form grid gap-8" (ngSubmit)="onSubmit()">
 <div class="min-h-screen bg-gray-100 flex justify-center p-4 sm:p-8">
   <section class="w-full max-w-4xl bg-white rounded-lg border border-gray-300 shadow-lg
@@ -12,7 +13,13 @@
       <div class="flex flex-col items-center campo">
         <div class="w-full max-w-md">
           <label class="block text-sm font-bold text-gray-900 mb-3">Código</label>
-          <input pInputText class="w-full" type="text" placeholder="Ingrese código" />
+          <input 
+          pInputText 
+          [(ngModel)]="codigo"
+          name="codigo"
+          class="w-full"
+           type="text"
+          placeholder="Ingrese código" />
         </div>
       </div>
 
@@ -20,7 +27,14 @@
       <div class="flex flex-col items-center campo ">
         <div class="w-full max-w-md">
           <label class="block text-sm font-bold text-gray-900 mb-3">Teléfono de Contacto</label>
-          <input pInputText class="w-full" type="tel" inputmode="numeric" placeholder="Ej: 999999999" />
+          <input 
+          pInputText 
+          class="w-full" 
+          [(ngModel)]="telefono" 
+          name="telefono"
+          type="tel" 
+          inputmode="numeric" 
+          placeholder="Ej: 999999999" />
         </div>
       </div>
 
@@ -240,7 +254,8 @@
                     <div class="checkbox-item" *ngFor="let a of aguaOpciones">
                         <p-checkbox
                         [binary]="true"
-                        [(ngModel)]="a.selected"
+                        [ngModel]="aguaSeleccionados.includes(a.id)"
+                        (ngModelChange)="onToggleArray(aguaSeleccionados, a.id, $event)"
                         name="agua_{{ a.id }}"></p-checkbox>
                         <span class="text-gray-900">{{ a.nombre }}</span>
                     </div>
@@ -359,7 +374,8 @@
                             <div class="checkbox-item" *ngFor="let s of serviciosEdificacion">
                                 <p-checkbox
                                 [binary]="true"
-                                [(ngModel)]="s.selected"
+                                [ngModel]="serviciosSeleccionados.includes(s.id)"
+                                (ngModelChange)="onToggleArray(serviciosSeleccionados, s.id, $event)"
                                 name="servicio_{{ s.id }}"
                                 ></p-checkbox>
                                 <span class="text-gray-900">{{ s.nombre }}</span>
@@ -657,8 +673,8 @@
                     <div class="checkbox-item" *ngFor="let f of frecuenciaIngresoOpciones">
                         <p-checkbox
                         [binary]="true"
-                        [(ngModel)]="f.selected"
-                        (ngModelChange)="toggleSingle(frecuenciaIngresoOpciones, f)"
+                        [ngModel]="frecuenciaIngresoSeleccionada === f.id"
+                        (ngModelChange)="frecuenciaIngresoSeleccionada = $event ? f.id : null"
                         name="frecuenciaIngreso_{{ f.id }}"
                         ></p-checkbox>
                         <span class="text-gray-900">{{ f.nombre }}</span>
@@ -679,8 +695,8 @@
                     <div class="checkbox-item" *ngFor="let r of riegoOpciones">
                         <p-checkbox
                         [binary]="true"
-                        [(ngModel)]="r.selected"
-                        (ngModelChange)="toggleSingle(riegoOpciones, r)"
+                        [ngModel]="riegoSeleccionado === r.id"
+                        (ngModelChange)="riegoSeleccionado = $event ? r.id : null"
                         name="riego_{{ r.id }}"
                         ></p-checkbox>
                         <span class="text-gray-900">{{ r.nombre }}</span>
@@ -883,22 +899,24 @@
           <div class="flex flex-col items-center campo">
             <div class="w-full max-w-md">
                 <label class="block text-sm font-bold text-gray-900 mb-3">Tomar foto</label>
+                <small class="text-gray-600 block mb-3">Adjunta entre 1 y 10 fotos</small>
 
                 <div class="w-full border border-gray-300 rounded-md p-4 bg-white">
-                    <p class="text-gray-700">
-                        {{ fotoFileName || 'Sin archivos seleccionados' }}
+                    <p class="text-gray-700 font-medium">
+                        {{ fotoFiles.length }} / 10 seleccionadas
                     </p>
                 </div>
 
 
-                <input
-                #fotoInput
-                type="file"
-                accept="image/*"
-                capture="environment"
-                (change)="onFotoFile($event)"
-                class="hidden"
-                />
+                 <input
+                 #fotoInput
+                 type="file"
+                 accept="image/*"
+                 capture="environment"
+                 multiple
+                 (change)="onFotoFilesSelected($event, fotoInput)"
+                 class="hidden"
+                 />
 
                 <div class="flex gap-3 mt-3">
                     <button
@@ -908,6 +926,7 @@
                     label="Tomar foto"
                     class="p-button-primary mt-3 w-full"
                     (click)="fotoInput.click()"
+                    [disabled]="fotoFiles.length >= 10"
                     ></button>
 
                     <button
@@ -915,14 +934,30 @@
                     pButton
                     icon="pi pi-trash"
                     class="p-button-secondary"
-                    [disabled]="!fotoPreview"
-                    (click)="clearFoto(fotoInput)"
+                    [disabled]="fotoFiles.length === 0"
+                    (click)="clearAllFoto(fotoInput)"
                     ></button>
                 </div>
 
-                <img *ngIf="fotoPreview" [src]="fotoPreview" class="mt-3 w-full rounded-md border" />
+                
+                    <div *ngIf="fotoPreviews.length" class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div *ngFor="let src of fotoPreviews; let i = index" class="relative">
+                        
+                           <img
+                           [src]="src"
+                           class="w-full h-28 object-cover rounded-md border"/>
+
+                        <button
+                        type="button"
+                        class="absolute top-1 right-1 bg-white/80 rounded-full p-2"
+                        (click)="removeFotoAt(i, fotoInput)"
+                        aria-label="Eliminar foto">
+                        <i class="pi pi-times text-red-600"></i>
+                    </button>
+                </div>
             </div>
-          </div>
+        </div>
+    </div>
 
           <!-- BOTONES -->
            <div class="flex justify-center mt-10 campo">
@@ -933,7 +968,7 @@
                 icon="pi pi-pencil"
                 label="Save Draft"
                 class="p-button p-button-info px-6 py-3"
-                (click)="guardarBoton()"
+                (click)="abrirDialogoDraft()"
                 ></button>
 
                 <button
@@ -948,3 +983,46 @@
   </section>
 </div>
 </form>
+
+<p-dialog
+  header="Guardar como borrador"
+  [(visible)]="mostrarDialogoDraft"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '90vw', maxWidth: '420px' }"
+>
+
+  <label for="nombreDraft" style="display:block; margin-bottom:6px;">
+    Nombre del registro
+  </label>
+
+  <input
+    id="nombreDraft"
+    type="text"
+    pInputText
+    [(ngModel)]="nombreDraft"
+    name="nombreDraft"
+    style="width:100%;"
+  />
+
+  <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+    <button
+      pButton
+      type="button"
+      label="Cancelar"
+      class="p-button p-button-info px-6 py-3"
+      (click)="mostrarDialogoDraft=false"
+      [disabled]="guardandoDraft"
+    ></button>
+
+    <button
+      pButton
+      class="p-button p-button-primary px-6 py-3"
+      type="button"
+      label="Guardar"
+      (click)="confirmarGuardarDraft()"
+      [loading]="guardandoDraft"
+      [disabled]="!nombreDraft.trim()"
+    ></button>
+  </div>
+</p-dialog>

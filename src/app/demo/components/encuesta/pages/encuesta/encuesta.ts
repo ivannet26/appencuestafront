@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnInit  } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
@@ -10,7 +10,13 @@ import { CommonModule } from '@angular/common';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-
+import { RegistroService } from '../../../service/registro.service';
+import { Registro } from '../../../model/Registro';
+import { EstadoRegistro } from '../../../model/EstadoRegistro';
+import { DialogModule } from 'primeng/dialog';
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { EncuestaApiService } from '../../../service/encuesta-api.service';
 
 type OpcionCheck = { id: number; nombre: string; selected: boolean };
 
@@ -28,6 +34,7 @@ type OpcionCheck = { id: number; nombre: string; selected: boolean };
     CommonModule,
     RadioButtonModule,
     ToastModule,
+    DialogModule,
 
   ],
   providers: [MessageService],
@@ -35,10 +42,16 @@ type OpcionCheck = { id: number; nombre: string; selected: boolean };
   styleUrl: './encuesta.css',
 })
 
-export class EncuestaComponent implements AfterViewInit {
+export class EncuestaComponent implements AfterViewInit,OnInit {
   @ViewChild('signatureCanvas') signatureCanvas!: ElementRef<HTMLCanvasElement>;
 
-  constructor(private messageService: MessageService) {}
+  constructor(
+    private messageService: MessageService,
+    private registroService: RegistroService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private api: EncuestaApiService,
+  ) {}
 
 
   tenenciaSeleccionada: number | null = null;
@@ -69,6 +82,11 @@ export class EncuestaComponent implements AfterViewInit {
   longitud: number | null = null;
   ubicacionError: string = '';
   
+  aguaSeleccionados: number[] = [];
+serviciosSeleccionados: number[] = [];
+frecuenciaIngresoSeleccionada: number | null = null;
+riegoSeleccionado: number | null = null;
+
   supportsRecording = typeof window !== 'undefined' && 'MediaRecorder' in window;
   isRecording = false;
   isUploading = false;
@@ -87,11 +105,16 @@ export class EncuestaComponent implements AfterViewInit {
   private lastY = 0;
 
   dniFileName = '';
-  fotoFileName = '';
+  //fotoFileName = '';
   dniFile: File | null = null;
-  fotoFile: File | null = null;
+  //fotoFile: File | null = null;
   dniPreview: string | null = null;
-  fotoPreview: string | null = null;
+  //fotoPreview: string | null = null;
+  fotoFiles: File[] = [];
+  fotoPreviews: string[] = [];
+  registroIdActual: string | null = null;
+  creadoEnActual: string | null = null;
+
 
   USO_AREA_OTRO_ID = 9;
   usosAreaOtroTexto = '';
@@ -108,12 +131,27 @@ export class EncuestaComponent implements AfterViewInit {
   OCUPACION_PRINCIPAL_OTRO_ID = 4; 
   ocupacionPrincipalOtroTexto = '';
 
+  mostrarDialogoDraft = false;
+  nombreDraft = '';
+  guardandoDraft = false;
+  codigo: string = '';
+  telefono: string = '';
+  firmaDataUrl: string | null = null;
+ 
+
+
 
 
   ngAfterViewInit() {
     this.initCanvas();
+
+    if (this.firmaDataUrl) {
+  this.pintarFirmaDesdeDataUrl(this.firmaDataUrl);
+}
+
     window.addEventListener('resize', () => this.resizeCanvas());
   }
+
 
   centrosPoblados = [
     { nombre: 'ANEXO MUYQUE', id: 1 },
@@ -201,10 +239,7 @@ export class EncuestaComponent implements AfterViewInit {
     { id: 5, nombre: 'Otro', selected: false },
   ];
 
-  desagueOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Sí', selected: false },
-    { id: 2, nombre: 'No', selected: false },
-  ];
+
   
   necesidadesOpciones: OpcionCheck[] = [
     { id: 1, nombre: 'Baño', selected: false },
@@ -221,10 +256,7 @@ export class EncuestaComponent implements AfterViewInit {
     { id: 5, nombre: 'Otro' },
   ];
 
-  centrosEducativosOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Sí', selected: false },
-    { id: 2, nombre: 'No', selected: false },
-  ];
+
 
   serviciosEdificacion: OpcionCheck[] = [
     { id: 1, nombre: 'Teléfono fijo' , selected: false },
@@ -245,25 +277,7 @@ export class EncuestaComponent implements AfterViewInit {
     { id: 8, nombre: 'Otro' },
   ];
 
-  tiempoAccesoOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Hora', selected: false },
-    { id: 2, nombre: 'Minutos', selected: false },
-  ];
-  
-  sintomaUltimas4SemanasOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Sí', selected: false },
-    { id: 2, nombre: 'No', selected: false },
-  ];
-  
-  saludCercanosOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Sí', selected: false },
-    { id: 2, nombre: 'No', selected: false },
-  ];
-  
-  tiempoTrasladoSaludOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Horas', selected: false },
-    { id: 2, nombre: 'Minutos', selected: false },
-  ];
+
 
   atencionEmergenciaOpciones: OpcionCheck[] = [
     { id: 1, nombre: 'Hospital', selected: false },
@@ -279,10 +293,6 @@ export class EncuestaComponent implements AfterViewInit {
     { id: 4, nombre: 'Otros', selected: false },
   ];
   
-  ocupacionSecundariaOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Sí', selected: false },
-    { id: 2, nombre: 'No', selected: false },
-  ];
   
   frecuenciaIngresoOpciones: OpcionCheck[] = [
     { id: 1, nombre: 'Diario', selected: false },
@@ -297,21 +307,49 @@ export class EncuestaComponent implements AfterViewInit {
     { id: 3, nombre: 'Otro', selected: false },
   ];
 
-  produccionPecuariaOpciones = [
-    { id: 1, nombre: 'Bovino' },
-    { id: 2, nombre: 'Ovino' },
-    { id: 3, nombre: 'Caprino' },
-    { id: 4, nombre: 'Porcino' },
-    { id: 5, nombre: 'Aves' },
-    { id: 6, nombre: 'Cuyes' },
-    { id: 7, nombre: 'Otro' },
-  ];
 
-  vendeCultivosOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Sí', selected: false },
-    { id: 2, nombre: 'No', selected: false },
-    { id: 3, nombre: 'Otro', selected: false },
-  ];
+
+  async ngOnInit() {
+    /*
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    
+    const reg = await this.registroService.obtenerPorId(id);
+    if (!reg) return;
+    
+    this.registroIdActual = reg.id;
+    this.creadoEnActual = reg.creadoEn;
+    this.nombreDraft = reg.nombreRegistro;
+    */
+
+    let id = this.route.snapshot.paramMap.get('id');
+
+    // si no hay id en ruta, intenta cargar el último borrador
+  if (!id) {
+    id = this.registroService.obtenerUltimoBorradorId();
+    if (id) {
+      this.router.navigate(['/encuesta', id], { replaceUrl: true });
+      return; 
+    }
+    return; 
+  }
+
+    const reg = await this.registroService.obtenerPorId(id);
+  if (!reg) return;
+
+  this.registroIdActual = reg.id;
+  this.creadoEnActual = reg.creadoEn;
+  this.nombreDraft = reg.nombreRegistro;
+
+  this.cargarDatosFormulario(reg.datos);
+    
+   // this.cargarDatosFormulario(reg.datos);
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Borrador cargado',
+      detail: 'Puedes continuar editando tu registro',
+    });
+  }
 
 
   toggleSingle(list: OpcionCheck[], clicked: OpcionCheck) {
@@ -389,11 +427,14 @@ export class EncuestaComponent implements AfterViewInit {
 
   endSign() {
     this.drawing = false;
+    const canvas = this.signatureCanvas.nativeElement;
+    this.firmaDataUrl = canvas.toDataURL('image/png');
   }
 
   clearSignature() {
     const canvas = this.signatureCanvas.nativeElement;
     this.ctx.clearRect(0, 0, canvas.width, canvas.height);
+    this.firmaDataUrl = null;
   }
 
   downloadSignature() {
@@ -468,7 +509,58 @@ export class EncuestaComponent implements AfterViewInit {
     input.value='';
   }
 
-  onFotoFile(event:Event){
+  private isImage(file: File) {
+    return file.type.startsWith('image/');
+  }
+
+  private filesToPreviews(files: File[]): Promise<string[]> {
+    const toDataUrl = (file: File) =>
+      new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      
+      return Promise.all(files.map(toDataUrl));
+    }
+
+    async onFotoFilesSelected(event: Event, input: HTMLInputElement) {
+      const fileList = (event.target as HTMLInputElement).files;
+      if (!fileList) return;
+      
+      const selected = Array.from(fileList).filter(f => this.isImage(f));
+      const remaining = 10 - this.fotoFiles.length;
+      const toAdd = selected.slice(0, Math.max(0, remaining));
+      this.fotoFiles = [...this.fotoFiles, ...toAdd];
+      this.fotoPreviews = await this.filesToPreviews(this.fotoFiles);
+      
+      // permite seleccionar de nuevo el mismo archivo
+      input.value = '';
+    }
+
+  removeFotoAt(index: number, input: HTMLInputElement) {
+    const url = this.fotoPreviews[index];
+    if (url) URL.revokeObjectURL(url); 
+    this.fotoFiles.splice(index, 1);
+    this.fotoPreviews.splice(index, 1);
+    input.value = '';
+
+    this.messageService.add({ severity: 'info', summary: 'Foto eliminada', detail: 'Se eliminó la foto seleccionada' });
+  }
+
+  clearAllFoto(input: HTMLInputElement) {
+    for (const url of this.fotoPreviews) {
+      URL.revokeObjectURL(url); 
+    }
+    
+    this.fotoFiles = [];
+    this.fotoPreviews = [];
+    input.value = '';
+    this.messageService.add({ severity: 'warn', summary: 'Fotos eliminadas', detail: 'Se eliminaron todas las fotos' });
+  }
+
+ /* onFotoFile(event:Event){
     const input=event.target as HTMLInputElement;
     const file=input.files?.[0]??null;
     this.fotoFileName = file ? file.name : '';
@@ -485,7 +577,9 @@ export class EncuestaComponent implements AfterViewInit {
     this.fotoPreview=null;
     input.value='';
   }
+     */
 
+  /*
   guardarBoton(){
     this.messageService.add({
       severity: 'success',
@@ -493,14 +587,172 @@ export class EncuestaComponent implements AfterViewInit {
       detail: 'Draft guardado correctamente',
     })
   }
+    */
 
+  /*
+  async guardarBoton() {
+    const registro = await this.construirRegistro('BORRADOR');
+    await this.registroService.guardarRegistro(registro);
+    
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Guardado',
+      detail: 'Borrador guardado correctamente',
+    });
+  }
+    */
+   abrirDialogoDraft() {
+  this.nombreDraft = `Proyecto_Chagual_v1 - `;
+  this.mostrarDialogoDraft = true;
+}
+
+/*
+async confirmarGuardarDraft() {
+  this.guardandoDraft = true;
+  try {
+    const registro = await this.construirRegistro('BORRADOR');
+
+    // sobreescribimos el nombre con el del popup
+    registro.nombreRegistro = this.nombreDraft?.trim() || registro.nombreRegistro;
+
+    await this.registroService.guardarRegistro(registro);
+
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Guardado',
+      detail: 'Registro almacenado como BORRADOR',
+    });
+
+    this.mostrarDialogoDraft = false;
+    this.registroIdActual = registro.id;
+    this.creadoEnActual = registro.creadoEn;
+    this.mostrarDialogoDraft = false;
+
+
+    // guardar "último borrador"
+this.registroService.guardarUltimoBorradorId(registro.id);
+
+// navegar con id
+this.router.navigate(['/encuesta', registro.id]);
+
+  } finally {
+    this.guardandoDraft = false;
+  }
+}
+
+*/
+
+async confirmarGuardarDraft() {
+  this.guardandoDraft = true;
+  try {
+    const registro = await this.construirRegistro('BORRADOR');
+    registro.nombreRegistro = this.nombreDraft?.trim() || registro.nombreRegistro;
+
+    await this.registroService.guardarRegistro(registro);
+
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Guardado',
+      detail: 'Registro almacenado como BORRADOR',
+    });
+
+    this.mostrarDialogoDraft = false;
+
+    // guarda "último borrador"
+    this.registroService.guardarUltimoBorradorId(registro.id);
+
+    //ir a la pantalla de control
+    this.router.navigate(['/registros']);
+
+  } finally {
+    this.guardandoDraft = false;
+  }
+}
+
+
+/*
   onSubmit(){
+
+    if (this.fotoFiles.length < 1) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Faltan fotos',
+        detail: 'Adjunta mínimo 1 foto (máx. 10).',
+      });
+      return;
+    }
     this.messageService.add({
       severity: 'success',
       summary: 'Enviado',
       detail: 'Formulario enviado correctamente',
     })
   }
+    */
+
+  async onSubmit() {
+  if (this.fotoFiles.length < 1) {
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Faltan fotos',
+      detail: 'Adjunta mínimo 1 foto',
+    });
+    return;
+  }
+
+  const online = navigator.onLine;
+  if (!online) {
+    const registroPendiente = await this.construirRegistro('PENDIENTE');
+    await this.registroService.guardarRegistro(registroPendiente);
+
+    this.messageService.add({
+      severity: 'warn',
+      summary: 'Sin conexión',
+      detail: 'Se guardó como PENDIENTE',
+    });
+    return;
+  }
+
+  // intenta enviar al backend cuando hay internet
+  const registro = await this.construirRegistro('PENDIENTE');
+
+  try {
+    const resp = await this.api.enviar(registro, {
+      dni: this.dniFile,
+      fotos: this.fotoFiles,
+      audio: this.audioFile,
+    });
+
+    if (!resp?.ok) {
+      throw new Error('Respuesta del backend sin ok');
+    }
+
+    // Se guarda OK -> marcar ENVIADO en localStorage
+    registro.estado = 'ENVIADO';
+    await this.registroService.guardarRegistro(registro);
+
+    //Limpiar formulario
+    this.limpiarFormulario();
+
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Enviado',
+      detail: 'Formulario enviado correctamente',
+    });
+
+  } catch (err) {
+    // Cuando falla el envío -> guardarlo como PENDIENTE
+    registro.estado = 'PENDIENTE';
+    await this.registroService.guardarRegistro(registro);
+
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Error al enviar',
+      detail: 'No se pudo enviar al servidor. Se guardó como PENDIENTE.',
+    });
+  }
+}
+
+
 
   isOtroSelected(selectedIds: any[] | null | undefined, otroId: number): boolean {
     if (!Array.isArray(selectedIds)) return false;
@@ -575,7 +827,7 @@ export class EncuestaComponent implements AfterViewInit {
     this.setAudioUrl(file);
     
     // para poder seleccionar el mismo archivo nuevamente
-    // input.value = '';
+    input.value = '';
     }
     
     clearAudio(): void {
@@ -613,5 +865,248 @@ export class EncuestaComponent implements AfterViewInit {
       }
       return null;
     }
+
+
+  private async construirRegistro(estado: EstadoRegistro): Promise<Registro> {
+  const ahora = new Date().toISOString();
+  const id = this.registroIdActual ?? crypto.randomUUID();
+  const creadoEn = this.creadoEnActual ?? ahora;
+
+  return {
+    id,
+    nombreRegistro: this.nombreDraft?.trim()
+      ? this.nombreDraft.trim()
+      : `Proyecto_Chagual_v1 - ${Date.now()}`,
+    creadoEn,
+    actualizadoEn: ahora,
+    estado,
+    datos: this.armarDatosFormulario(),
+
+    adjuntos: {
+      dni: this.dniFile
+        ? {
+            campo: 'dni',
+            nombre: this.dniFile.name,
+            tipo: this.dniFile.type,
+            tamano: this.dniFile.size,
+            ultimaModificacion: this.dniFile.lastModified,
+          }
+        : null,
+
+      fotos: this.fotoFiles.map((f) => ({
+        campo: 'fotos',
+        nombre: f.name,
+        tipo: f.type,
+        tamano: f.size,
+        ultimaModificacion: f.lastModified,
+      })),
+
+      audio: this.audioFile
+        ? {
+            campo: 'audio',
+            nombre: this.audioFile.name,
+            tipo: this.audioFile.type,
+            tamano: this.audioFile.size,
+            ultimaModificacion: this.audioFile.lastModified,
+          }
+        : null,
+    },
+  };
+}
+
+
+  private cargarDatosFormulario(datos: any) {
+  // texto y numeros
+  this.jefeHogarNombres = datos?.jefeHogarNombres ?? '';
+  this.dni = datos?.dni ?? '';
+  this.totalAmbientes = datos?.totalAmbientes ?? null;
+  this.aniosConstruccion = datos?.aniosConstruccion ?? null;
+  this.produccionAgricolaTotal = datos?.produccionAgricolaTotal ?? null;
+  this.produccionPecuariaTotalSeleccionada = datos?.produccionPecuariaTotalSeleccionada ?? null;
+  this.telefono=datos?.telefono??'';
+  this.codigo=datos?.codigo??'';
+
+  // selects
+  this.tenenciaSeleccionada = datos?.tenenciaSeleccionada ?? null;
+  this.necesidadSeleccionada = datos?.necesidadSeleccionada ?? null;
+  this.nivelEstudioSeleccionado = datos?.nivelEstudioSeleccionado ?? null;
+  this.ocupacionPrincipalSeleccionada = datos?.ocupacionPrincipalSeleccionada ?? null;
+  this.aguaSeleccionados = datos?.aguaSeleccionados ?? [];
+  this.serviciosSeleccionados = datos?.serviciosSeleccionados ?? [];
+  this.frecuenciaIngresoSeleccionada = datos?.frecuenciaIngresoSeleccionada ?? null;
+  this.riegoSeleccionado = datos?.riegoSeleccionado ?? null;
+
+  // multiselect
+  this.centrosSeleccionados = datos?.centrosSeleccionados ?? [];
+  this.usosAreaSeleccionados = datos?.usosAreaSeleccionados ?? [];
+  this.alumbradoSeleccionados = datos?.alumbradoSeleccionados ?? [];
+  this.atencionEmergenciaSeleccionada = datos?.atencionEmergenciaSeleccionada ?? [];
+
+  // booleanos 
+  this.desague = datos?.desague ?? null;
+  this.centrosEducativosCercanos = datos?.centrosEducativosCercanos ?? null;
+  this.sintomaUltimas4Semanas = datos?.sintomaUltimas4Semanas ?? null;
+  this.saludCercanos = datos?.saludCercanos ?? null;
+  this.ocupacionSecundaria = datos?.ocupacionSecundaria ?? null;
+  this.vendeCultivos = datos?.vendeCultivos ?? null;
+  this.tiempoAcceso = datos?.tiempoAcceso ?? null;
+  this.trasladoPie = datos?.trasladoPie ?? null;
+
+  // textos "otro"
+  this.tenenciaOtroTexto = datos?.tenenciaOtroTexto ?? '';
+  this.necesidadOtroTexto = datos?.necesidadOtroTexto ?? '';
+  this.usosAreaOtroTexto = datos?.usosAreaOtroTexto ?? '';
+  this.alumbradoOtroTexto = datos?.alumbradoOtroTexto ?? '';
+  this.nivelEstudioOtroTexto = datos?.nivelEstudioOtroTexto ?? '';
+  this.ocupacionPrincipalOtroTexto = datos?.ocupacionPrincipalOtroTexto ?? '';
+  this.atencionEmergenciaOtroTexto = datos?.atencionEmergenciaOtroTexto ?? '';
+
+  // ubicación
+  this.latitud = datos?.latitud ?? null;
+  this.longitud = datos?.longitud ?? null;
+
+  this.firmaDataUrl = datos?.firmaDataUrl ?? null;
+}
+
+ private armarDatosFormulario() {
+  return {
+    // texto y numeros
+    jefeHogarNombres: this.jefeHogarNombres,
+    dni: this.dni,
+    totalAmbientes: this.totalAmbientes,
+    aniosConstruccion: this.aniosConstruccion,
+    produccionAgricolaTotal: this.produccionAgricolaTotal,
+    produccionPecuariaTotalSeleccionada: this.produccionPecuariaTotalSeleccionada,
+    telefono:this.telefono,
+    codigo:this.codigo,
+
+    // selects
+    centrosSeleccionados: this.centrosSeleccionados,
+    tenenciaSeleccionada: this.tenenciaSeleccionada,
+    necesidadSeleccionada: this.necesidadSeleccionada,
+    nivelEstudioSeleccionado: this.nivelEstudioSeleccionado,
+    ocupacionPrincipalSeleccionada: this.ocupacionPrincipalSeleccionada,
+    aguaSeleccionados:this.aguaSeleccionados,
+    serviciosSeleccionados:this.serviciosSeleccionados,
+    frecuenciaIngresoSeleccionada:this.frecuenciaIngresoSeleccionada,
+    riegoSeleccionado:this.riegoSeleccionado,
+
+    // multiselect
+    usosAreaSeleccionados: this.usosAreaSeleccionados,
+    alumbradoSeleccionados: this.alumbradoSeleccionados,
+    atencionEmergenciaSeleccionada: this.atencionEmergenciaSeleccionada,
+
+    // booleanos radio
+    desague: this.desague,
+    centrosEducativosCercanos: this.centrosEducativosCercanos,
+    sintomaUltimas4Semanas: this.sintomaUltimas4Semanas,
+    saludCercanos: this.saludCercanos,
+    ocupacionSecundaria: this.ocupacionSecundaria,
+    vendeCultivos: this.vendeCultivos,
+    tiempoAcceso: this.tiempoAcceso,
+    trasladoPie: this.trasladoPie,
+
+    // otros textos
+    tenenciaOtroTexto: this.tenenciaOtroTexto,
+    necesidadOtroTexto: this.necesidadOtroTexto,
+    usosAreaOtroTexto: this.usosAreaOtroTexto,
+    alumbradoOtroTexto: this.alumbradoOtroTexto,
+    nivelEstudioOtroTexto: this.nivelEstudioOtroTexto,
+    ocupacionPrincipalOtroTexto: this.ocupacionPrincipalOtroTexto,
+    atencionEmergenciaOtroTexto: this.atencionEmergenciaOtroTexto,
+
+    // ubicacion
+    latitud: this.latitud,
+    longitud: this.longitud,
+
+  };
+}
+
+onToggleArray(arr: number[], id: number, checked: boolean) {
+  const idx = arr.indexOf(id);
+  if (checked && idx === -1) arr.push(id);
+  if (!checked && idx !== -1) arr.splice(idx, 1);
+}
+
+private pintarFirmaDesdeDataUrl(dataUrl: string) {
+  const img = new Image();
+  img.onload = () => {
+    const canvas = this.signatureCanvas.nativeElement;
+    this.ctx.clearRect(0, 0, canvas.width, canvas.height);
+    this.ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  };
+  img.src = dataUrl;
+}
+
+private limpiarFormulario() {
+  this.codigo = '';
+  this.telefono = '';
+  this.centrosSeleccionados = [];
+  this.jefeHogarNombres = '';
+  this.dni = '';
+
+  this.usosAreaSeleccionados = [];
+  this.usosAreaOtroTexto = '';
+
+  this.tenenciaSeleccionada = null;
+  this.tenenciaOtroTexto = '';
+
+  this.totalAmbientes = null;
+  this.aniosConstruccion = null;
+
+  this.aguaSeleccionados = [];              // checkboxes array
+  this.serviciosSeleccionados = [];         // checkboxes array
+  this.frecuenciaIngresoSeleccionada = null;
+  this.riegoSeleccionado = null;
+
+  this.desague = null;
+  this.necesidadSeleccionada = null;
+  this.necesidadOtroTexto = '';
+
+  this.alumbradoSeleccionados = [];
+  this.alumbradoOtroTexto = '';
+
+  this.nivelEstudioSeleccionado = null;
+  this.nivelEstudioOtroTexto = '';
+
+  this.centrosEducativosCercanos = null;
+  this.tiempoAcceso = null;
+  this.sintomaUltimas4Semanas = null;
+  this.saludCercanos = null;
+  this.trasladoPie = null;
+
+  this.atencionEmergenciaSeleccionada = [];
+  this.atencionEmergenciaOtroTexto = '';
+
+  this.ocupacionPrincipalSeleccionada = null;
+  this.ocupacionPrincipalOtroTexto = '';
+
+  this.ocupacionSecundaria = null;
+  this.vendeCultivos = null;
+
+  this.produccionAgricolaTotal = null;
+
+  // ubicación
+  this.latitud = null;
+  this.longitud = null;
+
+  // Adjuntos (UI)
+  this.clearAudio();
+  this.dniFile = null;
+  this.dniFileName = '';
+  this.dniPreview = null;
+
+  this.fotoFiles = [];
+  this.fotoPreviews = [];
+
+  // Firma (canvas)
+  this.clearSignature();
+
+  // “registro actual” / draft
+  this.registroIdActual = null;
+  this.creadoEnActual = null;
+  this.nombreDraft = '';
+}
+
 
 }
