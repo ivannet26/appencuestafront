@@ -1,59 +1,14 @@
-.reg-card {
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.reg-head {
-  width: 100%;
+.pantalla-toolbar{
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-}
-
-.reg-title {
-  display: flex;
-  flex-direction: column;
-}
-
-.reg-name {
-  font-weight: 700;
-  font-size: 16px;
-}
-
-.reg-sub {
-  opacity: 0.7;
-  font-size: 12px;
-}
-
-.reg-right {
-  display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
 }
 
-.reg-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+:host ::ng-deep .pantalla-toolbar .p-button{
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  white-space: nowrap;
 }
-
-.reg-item {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(0,0,0,0.07);
-}
-
-.reg-item-title {
-  font-weight: 600;
-}
-
-.reg-item-sub {
-  font-size: 12px;
-  opacity: 0.7;
-}
-
-.empty {
-  font-size: 14px;
-  opacity: 0.7;
-}
-

@@ -9,10 +9,16 @@
   border-color: #184c8f !important;
 }
 
-/* Botón secundario celeste (Upload audio File) */
+/* Botón secundario celeste */
 .p-button.p-button-info {
   background: #cfe7ff !important;
   border-color: #cfe7ff !important;
+  color: #0b2d5c !important;
+}
+
+.p-button.p-button-gray {
+  background: #afc7e0 !important;
+  border-color: #afc7e0 !important;
   color: #0b2d5c !important;
 }
 

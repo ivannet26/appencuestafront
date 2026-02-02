@@ -75,4 +75,38 @@ export class RegistrosComponent {
   this.previewVisible = true;
 }
 
+llenarNuevo() {
+  // ejemplo: ir al formulario nuevo
+  this.router.navigate(['/encuesta']);
+}
+
+irBorradores() {
+  // ejemplo: mostrar lista borradores (si tu vista ya existe, navega)
+  this.router.navigate(['/registros/borradores']); // o abre un panel/modal
+}
+
+irPendientes() {
+  this.router.navigate(['/registros/pendientes']);
+}
+
+irEnviados() {
+  this.router.navigate(['/registros/enviados']);
+}
+
+descargarFormulario() {
+  // placeholder (cuando se tenga backend o url del json)
+  console.log('Descargar formulario');
+}
+
+borrarFormulario() {
+  // placeholder: borrar local storage / indexeddb
+  console.log('Borrar formulario');
+}
+
+get enviadosCount(): number {
+  return this.enviados?.length ?? 0;
+}
+
+
+
 }

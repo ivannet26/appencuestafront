@@ -1,234 +1,136 @@
-<div class="min-h-screen bg-gray-100 p-4 sm:p-8">
-  <div class="mx-auto w-full max-w-5xl">
-
+<div class="min-h-screen bg-white flex justify-center">
+  <!-- Wrapper -->
+  <div class="w-full max-w-md lg:max-w-5xl px-4 py-6">
     <!-- Header -->
-    <div class="mb-6 text-center sm:text-left">
-  <h1 class="text-2xl font-bold text-gray-900">Control de registros</h1>
-  <p class="text-sm text-gray-600">Borradores / Pendientes / Enviados</p>
+    <header class="pb-3">
+      <h1 class="text-lg font-semibold text-gray-900 text-center">
+        Proyecto_Chagual_v1
+      </h1>
+    </header>
 
-  <div class="mt-4 flex justify-center sm:justify-start">
-    <button
-      pButton
-      type="button"
-      label="Volver a encuesta"
-      class="p-button p-button-primary"
-      (click)="volverAEncuesta()"
-    ></button>
-  </div>
-</div>
+    <main class="pb-10">
+      <div
+        class="
+          flex flex-col gap-3
+          lg:flex-row lg:items-center lg:gap-4
+          lg:flex-wrap
+          lg:justify-center
+        "
+      >
+        <!-- Nuevo formulario -->
+        <button
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          label="Llenar nuevo formulario"
+          (click)="llenarNuevo()"
+          class="
+            w-full lg:w-auto
+            !justify-start
+            !rounded-full
+            !px-5 !py-4
+            !text-base
+            p-button-primary
+          "
+        ></button>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-      <p-card>
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-sm text-gray-600">Borradores</div>
-            <div class="text-3xl font-bold text-gray-900">{{ borradores.length }}</div>
-          </div>
-          <p-tag severity="info" value="BORRADOR"></p-tag>
-        </div>
-      </p-card>
-<!--
-      <p-card>
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-sm text-gray-600">Pendientes</div>
-            <div class="text-3xl font-bold text-gray-900">{{ pendientes.length }}</div>
-          </div>
-          <p-tag severity="warn" value="PENDIENTE"></p-tag>
-        </div>
-      </p-card>
-      -->
-
-      <p-card>
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-sm text-gray-600">Enviados</div>
-            <div class="text-3xl font-bold text-gray-900">{{ enviados.length }}</div>
-          </div>
-          <p-tag severity="success" value="ENVIADO"></p-tag>
-        </div>
-      </p-card>
-    </div>
-
-   
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-      <!-- Borradores -->
-      <p-panel
-  [toggleable]="true"
-  [(collapsed)]="collapsedBorradores"
-  styleClass="reg-card"
->
-  <ng-template pTemplate="header">
-    <div class="reg-head">
-      <div class="reg-title">
-        <span class="reg-name">Borradores</span>
-        <small class="reg-sub">Borradores guardados</small>
-      </div>
-
-      <div class="reg-right">
-        <p-tag severity="info" [value]="(borradores.length + '')"></p-tag>
-        <i class="pi" [ngClass]="collapsedBorradores ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
-      </div>
-    </div>
-  </ng-template>
-
-  <div *ngIf="borradores.length === 0" class="empty">
-    No hay borradores
-  </div>
-
-  <ul *ngIf="borradores.length > 0" class="reg-list">
-    <li *ngFor="let r of borradores" class="reg-item">
-      <div class="reg-item-title">{{ r.nombreRegistro }}</div>
-      <div class="reg-item-sub">{{ r.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
-
-      <div class="mt-2">
+        <!-- Borradores -->
         <button
           pButton
           type="button"
           icon="pi pi-pencil"
-          label="Continuar"
-          class="p-button-info p-button-sm"
-          (click)="abrir(r.id)"
+          label="Borradores"
+          (click)="irBorradores()"
+          class="
+            w-full lg:w-auto
+            p-button-secondary
+            !justify-start
+            !rounded-full
+            !px-5 !py-4
+            !text-base
+          "
+        ></button>
+
+        <!-- Listo para enviar -->
+        <button
+          pButton
+          type="button"
+          icon="pi pi-send"
+          label="Listo para enviar"
+          (click)="irPendientes()"
+          class="
+            w-full lg:w-auto
+            p-button-secondary
+            !justify-start
+            !rounded-full
+            !px-5 !py-4
+            !text-base
+          "
+        ></button>
+
+        <!-- Enviado -->
+        <button
+          pButton
+          type="button"
+          (click)="irEnviados()"
+          class="
+            w-full lg:w-auto
+            p-button-secondary
+            !justify-between
+            !rounded-full
+            !px-5 !py-4
+            !text-base
+          "
+        >
+          <span class="flex items-center gap-3">
+            <i class="pi pi-check"></i>
+            <span>Enviado</span>
+          </span>
+
+          <span
+            class="
+              ml-3 inline-flex min-w-[2rem] justify-center
+              rounded-full bg-gray-200 px-2 py-1 text-sm font-semibold text-gray-700
+            "
+          >
+            {{ enviadosCount }}
+          </span>
+        </button>
+
+        <!-- Descargar formulario -->
+        <button
+          pButton
+          type="button"
+          icon="pi pi-download"
+          label="Descargar formulario"
+          (click)="descargarFormulario()"
+          class="
+            w-full lg:w-auto
+            p-button-secondary
+            !justify-start
+            !rounded-full
+            !px-5 !py-4
+            !text-base
+          "
+        ></button>
+
+        <!-- Borrar formulario -->
+        <button
+          pButton
+          type="button"
+          icon="pi pi-trash"
+          label="Borrar formulario"
+          (click)="borrarFormulario()"
+          class="
+            w-full lg:w-auto
+            p-button-secondary
+            !justify-start
+            !rounded-full
+            !px-5 !py-4
+            !text-base
+          "
         ></button>
       </div>
-    </li>
-  </ul>
-</p-panel>
-
-
-      <!-- Pendientes
-      <p-panel
-  [toggleable]="true"
-  [(collapsed)]="collapsedPendientes"
-  styleClass="reg-card"
->
-
-  <ng-template pTemplate="header">
-    <div class="reg-head">
-      <div class="reg-title">
-        <span class="reg-name">Pendientes</span>
-        <small class="reg-sub">Registros guardados sin enviar</small>
-      </div>
-
-      <div class="reg-right">
-        <p-tag severity="warn" [value]="(pendientes.length + '')"></p-tag>
-        <i class="pi" [ngClass]="collapsedPendientes ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
-      </div>
-    </div>
-  </ng-template>
-
-
-  <div *ngIf="pendientes.length === 0" class="empty">
-    No hay pendientes.
-  </div>
-
-  <ul *ngIf="pendientes.length > 0" class="reg-list">
-    <li *ngFor="let r of pendientes" class="reg-item">
-      <div class="reg-item-title">{{ r.nombreRegistro }}</div>
-      <div class="reg-item-sub">{{ r.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
-    </li>
-  </ul>
-
-  <button
-    pButton
-    type="button"
-    label="Enviar pendientes"
-    icon="pi pi-send"
-    class="p-button-warning p-button-primary w-full mt-3"
-    (click)="enviarPendientes()"
-    [disabled]="pendientes.length === 0"
-  ></button>
-</p-panel> -->
-
-
-      <!-- Enviados -->
-      <p-panel
-  [toggleable]="true"
-  [(collapsed)]="collapsedEnviados"
-  styleClass="reg-card"
->
-  <ng-template pTemplate="header">
-    <div class="reg-head">
-      <div class="reg-title">
-        <span class="reg-name">Enviados</span>
-        <small class="reg-sub">Registros enviados correctamente</small>
-      </div>
-
-      <div class="reg-right">
-        <p-tag severity="success" [value]="(enviados.length + '')"></p-tag>
-        <i class="pi" [ngClass]="collapsedEnviados ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
-      </div>
-    </div>
-  </ng-template>
-
-  <div *ngIf="enviados.length === 0" class="empty">
-    No hay enviados
-  </div>
-
-  <ul *ngIf="enviados.length > 0" class="reg-list">
-  <li *ngFor="let r of enviados" class="reg-item">
-    <div class="reg-item-title">{{ r.nombreRegistro }}</div>
-    <div class="reg-item-sub">{{ r.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
-
-    <div class="mt-2 flex gap-2">
-      <button
-        pButton
-        type="button"
-        icon="pi pi-eye"
-        label="Ver"
-        class="p-button-success p-button-sm"
-        (click)="verRegistro(r)"
-      ></button>
-    </div>
-  </li>
-</ul>
-
-</p-panel>
-
-
-    </div>
+    </main>
   </div>
 </div>
-
-<p-dialog
-  header="Vista previa del envío"
-  [(visible)]="previewVisible"
-  [modal]="true"
-  [dismissableMask]="true"
-  [style]="{ width: '95vw', maxWidth: '520px' }"
->
-  <ng-container *ngIf="preview?.datos; else sinDatos">
-    <div class="text-sm space-y-3">
-
-      <div><b>Nombre:</b> {{ preview.nombreRegistro }}</div>
-      <div><b>Fecha:</b> {{ preview.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</div>
-
-      <hr />
-
-      <div><b>Código:</b> {{ preview.datos.codigo || '-' }}</div>
-      <div><b>Teléfono:</b> {{ preview.datos.telefono || '-' }}</div>
-      <div><b>DNI:</b> {{ preview.datos.dni || '-' }}</div>
-      <div><b>Jefe(a) de hogar:</b> {{ preview.datos.jefeHogarNombres || '-' }}</div>
-
-      <div>
-        <b>Centros Poblados:</b>
-        <div *ngIf="preview.datos.centrosSeleccionados?.length; else none">
-          <ul class="list-disc pl-5">
-            <li *ngFor="let id of preview.datos.centrosSeleccionados">{{ id }}</li>
-          </ul>
-        </div>
-        <ng-template #none>-</ng-template>
-      </div>
-
-    </div>
-  </ng-container>
-
-  <ng-template #sinDatos>
-    <p class="text-sm text-gray-600">No hay datos guardados para este registro.</p>
-  </ng-template>
-
-  <ng-template pTemplate="footer">
-    <button pButton type="button" label="Cerrar" class="p-button-secondary" (click)="previewVisible=false"></button>
-  </ng-template>
-</p-dialog>
