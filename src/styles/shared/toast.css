@@ -1,0 +1,36 @@
+/* Contenedor del toast */
+p-toast,
+.p-toast {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+
+  width: min(92vw, 420px) !important;
+  z-index: 9999 !important;
+}
+
+/* Tarjeta del mensaje */
+.p-toast-message {
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+
+.p-toast-message-content {
+  align-items: flex-start !important;
+  gap: 10px !important;
+}
+
+
+.p-toast-detail,
+.p-toast-summary {
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+
+
+.p-toast-icon-close {
+  flex: 0 0 auto;
+}

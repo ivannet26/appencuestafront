@@ -11,6 +11,8 @@ import { Registro } from '../../../model/Registro';
 import { RegistroService } from '../../../service/registro.service';
 import { ServicioSincronizacion } from '../../../service/servicio-sincronizacion.service';
 import { DialogModule } from 'primeng/dialog';
+import { SyncPromptService } from '../../../service/sync.service';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-registros',
@@ -38,14 +40,36 @@ export class RegistrosComponent {
   previewVisible = false;
   preview: any = null;
 
+  confirmarSyncVisible = false;
+  pendientesCount = 0;
+
   constructor(
     private registroService: RegistroService,
     private sync: ServicioSincronizacion,
-    private router: Router
+    private router: Router,
+    private prompt: SyncPromptService,
+    private messageService: MessageService,
   ) {}
 
   async ngOnInit() {
-    await this.cargarListas();
+    //await this.cargarListas();
+    this.prompt.showConfirm$.subscribe((n) => {
+      this.pendientesCount = n;
+      this.confirmarSyncVisible = true;
+    });
+
+    const toast = history.state?.toast;
+    if (toast) {
+      this.messageService.add(toast);
+      history.replaceState({}, '');
+    }
+
+  this.cargarListas();
+  }
+
+  async confirmarEnviarAhora() {
+    this.confirmarSyncVisible = false;
+    await this.sync.enviarPendientes();
   }
 
   private async cargarListas() {
@@ -71,42 +95,41 @@ export class RegistrosComponent {
   }*/
 
   verRegistro(r: any) {
-  this.preview = r; 
-  this.previewVisible = true;
-}
+    this.preview = r; 
+    this.previewVisible = true;
+  }
+  
+  llenarNuevo() {
+    this.registroService.limpiarUltimoBorradorId();
+    this.router.navigate(['/encuesta']);
+  }
+  
+  irBorradores() {
+    this.router.navigate(['/registros/borradores']); 
+  }
+  
+  irPendientes() {
+    this.router.navigate(['/registros/pendientes']);
+  }
+  
+  irEnviados() {
+    this.router.navigate(['/registros/enviados']);
+  }
+  
+  descargarFormulario() {
+    console.log('Descargar formulario');
+  }
+  
+  borrarFormulario() {
+    console.log('Borrar formulario');
+  }
+  
+  get enviadosCount(): number {
+    return this.enviados?.length ?? 0;
+  }
 
-llenarNuevo() {
-  // ejemplo: ir al formulario nuevo
-  this.router.navigate(['/encuesta']);
-}
-
-irBorradores() {
-  // ejemplo: mostrar lista borradores (si tu vista ya existe, navega)
-  this.router.navigate(['/registros/borradores']); // o abre un panel/modal
-}
-
-irPendientes() {
-  this.router.navigate(['/registros/pendientes']);
-}
-
-irEnviados() {
-  this.router.navigate(['/registros/enviados']);
-}
-
-descargarFormulario() {
-  // placeholder (cuando se tenga backend o url del json)
-  console.log('Descargar formulario');
-}
-
-borrarFormulario() {
-  // placeholder: borrar local storage / indexeddb
-  console.log('Borrar formulario');
-}
-
-get enviadosCount(): number {
-  return this.enviados?.length ?? 0;
-}
-
-
+  cancelarEnviarAhora() {
+    this.confirmarSyncVisible = false;
+  }
 
 }

@@ -6,6 +6,12 @@ export interface Registro {
   nombreRegistro: string;
   creadoEn: string;
   actualizadoEn: string;
+  fechaBorrador?: string;
+  horaBorrador?: string;
+  fechaFinalizado?: string;
+  horaFinalizado?: string;
+  fechaEnviado?: string;
+  horaEnviado?: string;
   estado: EstadoRegistro;
   datos: any;
   adjuntos: {

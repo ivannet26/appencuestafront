@@ -1,0 +1,77 @@
+<div class="min-h-screen bg-white flex justify-center">
+  <div class="w-full max-w-md px-4 py-6">
+    <!-- Header -->
+    <div class="flex items-center gap-3 pb-4">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-arrow-left"
+        class="p-button-text"
+        (click)="volver()"
+      ></button>
+
+      <h1 class="text-lg font-semibold text-gray-900">Enviados</h1>
+    </div>
+
+    <div *ngIf="cargando" class="text-gray-500 text-sm">Cargando...</div>
+    <div *ngIf="!cargando && enviados.length === 0" class="text-gray-500">
+      No hay registros enviados
+    </div>
+
+    <div class="flex flex-col gap-3" *ngIf="!cargando && enviados.length > 0">
+      <button
+        *ngFor="let r of enviados"
+        type="button"
+        (click)="ver(r)"
+        class="
+          w-full rounded-2xl border border-gray-200 bg-white
+          px-4 py-4 text-left
+          flex items-start gap-3
+        "
+      >
+        <i class="pi pi-cloud text-gray-500 mt-1"></i>
+
+        <div class="min-w-0">
+          <div class="font-semibold text-gray-900 truncate">
+            {{ r.nombreRegistro || ('Enviado ' + r.id) }}
+          </div>
+
+          <div class="text-sm text-gray-500">
+            Enviado: {{ mostrarFecha(r.actualizadoEn) }}
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Preview Dialogo -->
+    <p-dialog
+      header="Detalle"
+      [(visible)]="previewVisible"
+      [modal]="true"
+      [dismissableMask]="true"
+      [style]="{ width: '95vw', maxWidth: '520px' }"
+      (onHide)="cerrarPreview()"
+    >
+      <div *ngIf="preview">
+        <div class="font-semibold text-gray-900 mb-1">
+          {{ preview.nombreRegistro }}
+        </div>
+
+        <div class="text-sm text-gray-500 mb-4">
+          Enviado: {{ mostrarFecha(preview.actualizadoEn) }}
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div
+            *ngFor="let item of datosComoLista()"
+            class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
+          >
+            <div class="text-xs font-semibold text-gray-600">{{ item.label }}</div>
+            <div class="text-sm text-gray-900 break-words">{{ item.value }}</div>
+
+          </div>
+        </div>
+      </div>
+    </p-dialog>
+  </div>
+</div>

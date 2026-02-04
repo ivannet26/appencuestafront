@@ -1,0 +1,116 @@
+<div class="min-h-screen bg-white flex justify-center">
+  <div class="w-full max-w-md px-4 py-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-3 pb-4">
+      <div class="flex items-center gap-3">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          class="p-button-text"
+          (click)="volver()"
+        ></button>
+
+        <h1 class="text-lg font-semibold text-gray-900">Listo para enviar</h1>
+      </div>
+
+      <span
+      class="inline-flex items-center justify-center rounded-full px-4 py-1 text-sm font-semibold text-center"
+      [ngClass]="
+      isOnline
+      ? 'bg-green-100 text-green-700 min-w-[140px]'
+      : 'bg-orange-100 text-orange-700 min-w-[140px]'
+      ">
+      {{ isOnline ? 'Con conexión' : 'Sin conexión' }}
+    </span>
+
+    </div>
+
+    <!-- Enviar todo -->
+    <button
+      pButton
+      type="button"
+      icon="pi pi-send"
+      label="Enviar todo"
+      class="w-full !rounded-full !px-5 !py-3 mb-4 p-button-primary"
+      [disabled]="!isOnline || pendientes.length === 0 || enviando"
+      (click)="enviarTodos()"
+    ></button>
+
+
+    <div *ngIf="cargando" class="text-gray-500 text-sm">Cargando...</div>
+    <div *ngIf="!cargando && pendientes.length === 0" class="text-gray-500">
+      No hay registros listos para enviar
+    </div>
+
+
+    <div class="flex flex-col gap-3" *ngIf="!cargando && pendientes.length > 0">
+      <div
+        *ngFor="let r of pendientes"
+        class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4 flex items-start justify-between gap-3"
+      >
+        <div class="min-w-0">
+          <div class="font-semibold text-gray-900 truncate">
+            {{ r.nombreRegistro || ('Pendiente ' + r.id) }}
+          </div>
+
+          <div class="text-sm text-gray-500">
+            Actualizado: {{ mostrarFecha(r.actualizadoEn) }}
+          </div>
+
+          <div class="flex gap-2 mt-3">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-eye"
+              label="Ver"
+              class="p-button-text"
+              (click)="ver(r)"
+            ></button>
+
+            <button
+              pButton
+              type="button"
+              icon="pi pi-send"
+              label="Enviar"
+              class="p-button-text"
+              [disabled]="!isOnline || enviando"
+              (click)="enviarUno(r)"
+            ></button>
+          </div>
+        </div>
+
+        <i class="pi pi-clock text-gray-400 mt-1"></i>
+      </div>
+    </div>
+
+    <!-- Preview Dialogo -->
+    <p-dialog
+      header="Vista previa"
+      [(visible)]="previewVisible"
+      [modal]="true"
+      [dismissableMask]="true"
+      [style]="{ width: '95vw', maxWidth: '520px' }"
+      (onHide)="cerrarPreview()"
+    >
+      <div *ngIf="preview">
+        <div class="font-semibold text-gray-900 mb-1">
+          {{ preview.nombreRegistro }}
+        </div>
+
+        <div class="text-sm text-gray-500 mb-4">
+          Actualizado: {{ mostrarFecha(preview.actualizadoEn) }}
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div *ngFor="let item of datosComoLista()"
+          class="rounded-lg border border-gray-200 bg-white px-3 py-2">
+          <div class="text-xs font-semibold text-gray-600">{{ item.label }}</div>
+          <div class="text-sm text-gray-900 break-words">{{ item.value }}</div>
+        </div>
+
+        </div>
+      </div>
+    </p-dialog>
+  </div>
+</div>

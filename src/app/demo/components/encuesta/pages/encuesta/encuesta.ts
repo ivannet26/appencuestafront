@@ -17,6 +17,20 @@ import { DialogModule } from 'primeng/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { EncuestaApiService } from '../../../service/encuesta-api.service';
+import { 
+  CENTROS_POBLADOS,
+  USOS_AREA,
+  TENENCIAS,
+  NECESIDADES,
+  ALUMBRADO,
+  SERVICIOS_EDIFICACION,
+  NIVELES_ESTUDIO,
+  ATENCION_EMERGENCIA,
+  OCUPACION_PRINCIPAL,
+  FRECUENCIA_INGRESO,
+  RIEGO,
+  AGUA,
+ } from '../../../../../shared/encuesta-opciones';
 
 type OpcionCheck = { id: number; nombre: string; selected: boolean };
 
@@ -57,7 +71,7 @@ export class EncuestaComponent implements AfterViewInit,OnInit {
   tenenciaSeleccionada: number | null = null;
   totalAmbientes: number | null = null;
   aniosConstruccion: number | null = null;
- centrosSeleccionados: number[] = [];
+  centrosSeleccionados: number[] = [];
   jefeHogarNombres: string = '';
   dni: string = '';
   usosAreaSeleccionados: number[] = [];
@@ -137,8 +151,30 @@ riegoSeleccionado: number | null = null;
   codigo: string = '';
   telefono: string = '';
   firmaDataUrl: string | null = null;
- 
 
+  fechaBorrador?: string | null;
+  horaBorrador?: string | null;
+  fechaFinalizado?: string | null;
+  horaFinalizado?: string | null;
+  fechaEnviado?: string | null;
+  horaEnviado?: string | null;
+
+  centrosPoblados = CENTROS_POBLADOS;
+  usosArea = USOS_AREA;
+
+  // dropdown (single)
+  tenencias = TENENCIAS;
+  nivelesEstudio = NIVELES_ESTUDIO;
+
+  // checkbox/multiselect 
+  aguaOpciones = AGUA;
+  necesidadesOpciones = NECESIDADES;
+  alumbradoOpciones = ALUMBRADO;
+  serviciosEdificacion = SERVICIOS_EDIFICACION;
+  atencionEmergenciaOpciones = ATENCION_EMERGENCIA;
+  ocupacionPrincipalOpciones = OCUPACION_PRINCIPAL;
+  frecuenciaIngresoOpciones = FRECUENCIA_INGRESO;
+  riegoOpciones = RIEGO;
 
 
 
@@ -152,7 +188,7 @@ riegoSeleccionado: number | null = null;
     window.addEventListener('resize', () => this.resizeCanvas());
   }
 
-
+/*
   centrosPoblados = [
     { nombre: 'ANEXO MUYQUE', id: 1 },
     { nombre: 'ANEXO SHIGUES', id: 2 },
@@ -307,43 +343,30 @@ riegoSeleccionado: number | null = null;
     { id: 3, nombre: 'Otro', selected: false },
   ];
 
-
+*/
 
   async ngOnInit() {
-    /*
+
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
-    
+
+    // si no hay id en ruta, intenta cargar el último borrador
+    if (!id) {
+      this.registroIdActual = null;
+      this.creadoEnActual = null;
+      this.nombreDraft = '';
+      return;
+    }
+
+    // abriendo registro existente
     const reg = await this.registroService.obtenerPorId(id);
     if (!reg) return;
     
     this.registroIdActual = reg.id;
     this.creadoEnActual = reg.creadoEn;
     this.nombreDraft = reg.nombreRegistro;
-    */
-
-    let id = this.route.snapshot.paramMap.get('id');
-
-    // si no hay id en ruta, intenta cargar el último borrador
-  if (!id) {
-    id = this.registroService.obtenerUltimoBorradorId();
-    if (id) {
-      this.router.navigate(['/encuesta', id], { replaceUrl: true });
-      return; 
-    }
-    return; 
-  }
-
-    const reg = await this.registroService.obtenerPorId(id);
-  if (!reg) return;
-
-  this.registroIdActual = reg.id;
-  this.creadoEnActual = reg.creadoEn;
-  this.nombreDraft = reg.nombreRegistro;
-
-  this.cargarDatosFormulario(reg.datos);
     
-   // this.cargarDatosFormulario(reg.datos);
+    this.cargarDatosFormulario(reg.datos);
+
     this.messageService.add({
       severity: 'info',
       summary: 'Borrador cargado',
@@ -432,7 +455,18 @@ riegoSeleccionado: number | null = null;
   }
 
   clearSignature() {
+    if (!this.signatureCanvas) {
+      this.firmaDataUrl = null;
+      return;
+    }
+
     const canvas = this.signatureCanvas.nativeElement;
+
+    if (!this.ctx) {
+      this.firmaDataUrl = null;
+      return;
+    }
+
     this.ctx.clearRect(0, 0, canvas.width, canvas.height);
     this.firmaDataUrl = null;
   }
@@ -494,6 +528,7 @@ riegoSeleccionado: number | null = null;
   onDniFile(event:Event){
     const input=event.target as HTMLInputElement;
     const file=input.files?.[0]??null;
+    this.dniFile = file;
     this.dniFileName = file ? file.name : '';
 
     if(file){
@@ -579,15 +614,6 @@ riegoSeleccionado: number | null = null;
   }
      */
 
-  /*
-  guardarBoton(){
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Guardado',
-      detail: 'Draft guardado correctamente',
-    })
-  }
-    */
 
   /*
   async guardarBoton() {
@@ -606,46 +632,15 @@ riegoSeleccionado: number | null = null;
   this.mostrarDialogoDraft = true;
 }
 
-/*
-async confirmarGuardarDraft() {
-  this.guardandoDraft = true;
-  try {
-    const registro = await this.construirRegistro('BORRADOR');
-
-    // sobreescribimos el nombre con el del popup
-    registro.nombreRegistro = this.nombreDraft?.trim() || registro.nombreRegistro;
-
-    await this.registroService.guardarRegistro(registro);
-
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Guardado',
-      detail: 'Registro almacenado como BORRADOR',
-    });
-
-    this.mostrarDialogoDraft = false;
-    this.registroIdActual = registro.id;
-    this.creadoEnActual = registro.creadoEn;
-    this.mostrarDialogoDraft = false;
-
-
-    // guardar "último borrador"
-this.registroService.guardarUltimoBorradorId(registro.id);
-
-// navegar con id
-this.router.navigate(['/encuesta', registro.id]);
-
-  } finally {
-    this.guardandoDraft = false;
-  }
-}
-
-*/
 
 async confirmarGuardarDraft() {
   this.guardandoDraft = true;
   try {
     const registro = await this.construirRegistro('BORRADOR');
+    const { fecha, hora } = this.FechaHora();
+
+    registro.fechaBorrador = fecha;
+    registro.horaBorrador = hora;
     registro.nombreRegistro = this.nombreDraft?.trim() || registro.nombreRegistro;
 
     await this.registroService.guardarRegistro(registro);
@@ -661,8 +656,12 @@ async confirmarGuardarDraft() {
     // guarda "último borrador"
     this.registroService.guardarUltimoBorradorId(registro.id);
 
-    //ir a la pantalla de control
-    this.router.navigate(['/registros']);
+    this.router.navigate(['/registros'], {
+      state: {
+        toast: { severity: 'success', summary: 'Guardado', detail: 'Borrador guardado' }
+      }
+    });
+
 
   } finally {
     this.guardandoDraft = false;
@@ -670,26 +669,9 @@ async confirmarGuardarDraft() {
 }
 
 
-/*
-  onSubmit(){
-
-    if (this.fotoFiles.length < 1) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Faltan fotos',
-        detail: 'Adjunta mínimo 1 foto (máx. 10).',
-      });
-      return;
-    }
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Enviado',
-      detail: 'Formulario enviado correctamente',
-    })
-  }
-    */
 
   async onSubmit() {
+    /*
   if (this.fotoFiles.length < 1) {
     this.messageService.add({
       severity: 'error',
@@ -698,22 +680,34 @@ async confirmarGuardarDraft() {
     });
     return;
   }
+    */
 
   const online = navigator.onLine;
   if (!online) {
     const registroPendiente = await this.construirRegistro('PENDIENTE');
+    const { fecha, hora } = this.FechaHora();
+    registroPendiente.fechaFinalizado = fecha;
+    registroPendiente.horaFinalizado = hora;
     await this.registroService.guardarRegistro(registroPendiente);
 
-    this.messageService.add({
-      severity: 'warn',
-      summary: 'Sin conexión',
-      detail: 'Se guardó como PENDIENTE',
+    this.router.navigate(['/registros'], {
+      state: {
+        toast: { 
+          severity: 'warn', 
+          summary: 'Pendiente',
+          detail: 'Sin conexión. Se guardó como PENDIENTE para enviar luego', }
+      }
     });
+
     return;
   }
 
   // intenta enviar al backend cuando hay internet
   const registro = await this.construirRegistro('PENDIENTE');
+
+  const { fecha, hora } = this.FechaHora();
+  registro.fechaFinalizado = fecha;
+  registro.horaFinalizado = hora;
 
   try {
     const resp = await this.api.enviar(registro, {
@@ -728,27 +722,41 @@ async confirmarGuardarDraft() {
 
     // Se guarda OK -> marcar ENVIADO en localStorage
     registro.estado = 'ENVIADO';
+    const { fecha, hora } = this.FechaHora();
+    registro.fechaEnviado = fecha;
+    registro.horaEnviado = hora;
     await this.registroService.guardarRegistro(registro);
 
     //Limpiar formulario
     this.limpiarFormulario();
 
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Enviado',
-      detail: 'Formulario enviado correctamente',
+    this.router.navigate(['/registros'], {
+      state: {
+        toast: {
+          severity: 'success',
+          summary: 'Enviado',
+          detail: 'Formulario enviado correctamente',
+        }
+      }
     });
+    return;
 
   } catch (err) {
     // Cuando falla el envío -> guardarlo como PENDIENTE
     registro.estado = 'PENDIENTE';
     await this.registroService.guardarRegistro(registro);
 
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Error al enviar',
-      detail: 'No se pudo enviar al servidor. Se guardó como PENDIENTE.',
+    this.limpiarFormulario();
+    this.router.navigate(['/registros'], {
+      state: {
+        toast: {
+          severity: 'error',
+          summary: 'Error al enviar',
+          detail: 'No se pudo enviar al servidor. Se guardó como PENDIENTE.',
+        }
+      }
     });
+    return;
   }
 }
 
@@ -1019,6 +1027,8 @@ async confirmarGuardarDraft() {
     latitud: this.latitud,
     longitud: this.longitud,
 
+    firmaDataUrl: this.firmaDataUrl,
+    firmaEstado: this.firmaDataUrl ? 'Registrada' : '',
   };
 }
 
@@ -1029,6 +1039,8 @@ onToggleArray(arr: number[], id: number, checked: boolean) {
 }
 
 private pintarFirmaDesdeDataUrl(dataUrl: string) {
+  if (!this.signatureCanvas || !this.ctx) return;
+
   const img = new Image();
   img.onload = () => {
     const canvas = this.signatureCanvas.nativeElement;
@@ -1054,8 +1066,8 @@ private limpiarFormulario() {
   this.totalAmbientes = null;
   this.aniosConstruccion = null;
 
-  this.aguaSeleccionados = [];              // checkboxes array
-  this.serviciosSeleccionados = [];         // checkboxes array
+  this.aguaSeleccionados = [];
+  this.serviciosSeleccionados = [];
   this.frecuenciaIngresoSeleccionada = null;
   this.riegoSeleccionado = null;
 
@@ -1090,7 +1102,6 @@ private limpiarFormulario() {
   this.latitud = null;
   this.longitud = null;
 
-  // Adjuntos (UI)
   this.clearAudio();
   this.dniFile = null;
   this.dniFileName = '';
@@ -1099,13 +1110,23 @@ private limpiarFormulario() {
   this.fotoFiles = [];
   this.fotoPreviews = [];
 
-  // Firma (canvas)
+  // Firma 
   this.clearSignature();
 
-  // “registro actual” / draft
+  //  draft
   this.registroIdActual = null;
   this.creadoEnActual = null;
   this.nombreDraft = '';
+}
+
+ private FechaHora() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  const fecha = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const hora  = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  return { fecha, hora };
 }
 
 

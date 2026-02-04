@@ -98,6 +98,7 @@
         </button>
 
         <!-- Descargar formulario -->
+         <!--
         <button
           pButton
           type="button"
@@ -113,9 +114,10 @@
             !text-base
           "
         ></button>
+      -->
 
         <!-- Borrar formulario -->
-        <button
+        <!--  <button
           pButton
           type="button"
           icon="pi pi-trash"
@@ -130,7 +132,27 @@
             !text-base
           "
         ></button>
+        -->
       </div>
     </main>
   </div>
 </div>
+
+<p-dialog
+  header="Sincronización"
+  [(visible)]="confirmarSyncVisible"
+  [modal]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '95vw', maxWidth: '420px' }"
+>
+  <p class="m-0">
+    Volvió la conexión. Tienes {{ pendientesCount }} registro(s) pendiente(s).
+    ¿Deseas enviarlos ahora?
+  </p>
+
+  <div class="flex justify-end gap-2 mt-4">
+    <button pButton type="button" label="Cancelar" class="p-button-text" (click)="cancelarEnviarAhora()"></button>
+    <button pButton type="button" label="Enviar" icon="pi pi-send" (click)="confirmarEnviarAhora()"></button>
+  </div>
+</p-dialog>
+
