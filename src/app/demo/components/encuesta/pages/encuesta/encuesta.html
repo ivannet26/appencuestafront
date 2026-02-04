@@ -672,12 +672,12 @@
                 </label>
                 <div class="flex flex-col gap-3">
                     <div class="checkbox-item" *ngFor="let f of frecuenciaIngresoOpciones">
-                        <p-checkbox
-                        [binary]="true"
-                        [ngModel]="frecuenciaIngresoSeleccionada === f.id"
-                        (ngModelChange)="frecuenciaIngresoSeleccionada = $event ? f.id : null"
-                        name="frecuenciaIngreso_{{ f.id }}"
-                        ></p-checkbox>
+                        <p-radioButton
+                        name="frecuenciaIngreso"
+                        [value]="f.id"
+                        [(ngModel)]="frecuenciaIngresoSeleccionada"
+                        inputId="frecuenciaIngreso_{{ f.id }}"
+                        ></p-radioButton>
                         <span class="text-gray-900">{{ f.nombre }}</span>
                     </div>
                 </div>
@@ -694,12 +694,12 @@
 
                 <div class="flex flex-col gap-3">
                     <div class="checkbox-item" *ngFor="let r of riegoOpciones">
-                        <p-checkbox
-                        [binary]="true"
-                        [ngModel]="riegoSeleccionado === r.id"
-                        (ngModelChange)="riegoSeleccionado = $event ? r.id : null"
-                        name="riego_{{ r.id }}"
-                        ></p-checkbox>
+                        <p-radioButton
+                        name="riego"
+                        [value]="r.id"
+                        [(ngModel)]="riegoSeleccionado"
+                        inputId="riego_{{ r.id }}"
+                        ></p-radioButton>
                         <span class="text-gray-900">{{ r.nombre }}</span>
                     </div>
                 </div>
