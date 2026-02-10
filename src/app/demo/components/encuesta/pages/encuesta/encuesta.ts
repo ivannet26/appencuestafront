@@ -31,6 +31,7 @@ import {
   RIEGO,
   AGUA,
  } from '../../../../../shared/encuesta-opciones';
+import { ConfigService } from '../../../service/config.service';
 
 type OpcionCheck = { id: number; nombre: string; selected: boolean };
 
@@ -65,9 +66,12 @@ export class EncuestaComponent implements AfterViewInit,OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private api: EncuestaApiService,
+    private configService: ConfigService,
   ) {}
 
 
+
+  
   tenenciaSeleccionada: number | null = null;
   totalAmbientes: number | null = null;
   aniosConstruccion: number | null = null;
@@ -114,6 +118,7 @@ riegoSeleccionado: number | null = null;
 
 
   private ctx!: CanvasRenderingContext2D;
+  
   private drawing = false;
   private lastX = 0;
   private lastY = 0;
@@ -180,11 +185,14 @@ riegoSeleccionado: number | null = null;
 
   ngAfterViewInit() {
     this.initCanvas();
-
+    
+    /*
     if (this.firmaDataUrl) {
-  this.pintarFirmaDesdeDataUrl(this.firmaDataUrl);
-}
+      this.pintarFirmaDesdeDataUrl(this.firmaDataUrl);
+    }
+      */
 
+    setTimeout(() => this.resizeCanvas(), 0);
     window.addEventListener('resize', () => this.resizeCanvas());
   }
 
@@ -372,6 +380,7 @@ riegoSeleccionado: number | null = null;
       summary: 'Borrador cargado',
       detail: 'Puedes continuar editando tu registro',
     });
+
   }
 
 
@@ -409,12 +418,27 @@ riegoSeleccionado: number | null = null;
     const rect=parent.getBoundingClientRect();
     const ratio=window.devicePixelRatio||1;
 
+    if (rect.width <= 0) return;
+
+    const prevW = canvas.width;
+    const prevH = canvas.height;
+
     // guarda lo que había dibujado antes
+    /*
     const temp=document.createElement('canvas');
     temp.width=canvas.width;
     temp.height=canvas.height;
     const tctx=temp.getContext('2d');
     if(tctx) tctx.drawImage(canvas,0,0);
+    */
+   let temp: HTMLCanvasElement | null = null;
+  if (prevW > 0 && prevH > 0) {
+    temp = document.createElement('canvas');
+    temp.width = prevW;
+    temp.height = prevH;
+    const tctx = temp.getContext('2d');
+    if (tctx) tctx.drawImage(canvas, 0, 0);
+  }
 
     canvas.width=Math.floor(rect.width*ratio);
     canvas.height=Math.floor(220*ratio);
@@ -424,7 +448,9 @@ riegoSeleccionado: number | null = null;
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     // restaura lo previo
-    if (tctx) this.ctx.drawImage(temp, 0, 0, temp.width / ratio, temp.height / ratio);
+    if (temp && temp.width > 0 && temp.height > 0) {
+      this.ctx.drawImage(temp, 0, 0, temp.width / ratio, temp.height / ratio);
+    }
 
   }
 
@@ -449,9 +475,22 @@ riegoSeleccionado: number | null = null;
   }
 
   endSign() {
+
+    /*
     this.drawing = false;
     const canvas = this.signatureCanvas.nativeElement;
-    this.firmaDataUrl = canvas.toDataURL('image/png');
+    const dataUrl = canvas.toDataURL('image/png');
+     this.firmaDataUrl = dataUrl.split(',')[1]; 
+     */
+    //this.firmaDataUrl = canvas.toDataURL('image/png');
+
+
+    const canvas = this.signatureCanvas?.nativeElement;
+const dataUrl = canvas ? canvas.toDataURL('image/png') : null;
+
+if (dataUrl && dataUrl.length > 100) {
+  this.firmaDataUrl = dataUrl;
+}
   }
 
   clearSignature() {
@@ -643,6 +682,26 @@ async confirmarGuardarDraft() {
     registro.horaBorrador = hora;
     registro.nombreRegistro = this.nombreDraft?.trim() || registro.nombreRegistro;
 
+    const result = await this.registroService.guardarBorradorConSync(registro,{
+      dni:this.dniFile,
+      fotos:this.fotoFiles,
+      audio:this.audioFile,
+    });
+
+    this.messageService.add({
+      severity:result.modo === 'online' ? 'success' : 'warn',
+      summary: 'Guardado',
+      detail:
+      result.modo === 'online'
+      ? 'Borrador guardado en servidor y local'
+      : result.tieneMedia
+       ? 'Borrador guardado localmente'
+       : 'Borrador guardado local (sin internet)',
+    });
+
+    this.mostrarDialogoDraft = false;
+
+    /*
     await this.registroService.guardarRegistro(registro);
 
     this.messageService.add({
@@ -652,6 +711,7 @@ async confirmarGuardarDraft() {
     });
 
     this.mostrarDialogoDraft = false;
+    */
 
     // guarda "último borrador"
     this.registroService.guardarUltimoBorradorId(registro.id);
@@ -669,6 +729,16 @@ async confirmarGuardarDraft() {
 }
 
 
+private getFirmaBase64Reducida(): string | null {
+  const canvas = this.signatureCanvas?.nativeElement;
+  if (!canvas) return null;
+
+  // JPEG reduce el tamaño
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+
+
+  return dataUrl.split(',')[1] ?? null;
+}
 
   async onSubmit() {
     /*
@@ -708,8 +778,10 @@ async confirmarGuardarDraft() {
   const { fecha, hora } = this.FechaHora();
   registro.fechaFinalizado = fecha;
   registro.horaFinalizado = hora;
+  await this.registroService.guardarRegistro(registro);
 
   try {
+    /*
     const resp = await this.api.enviar(registro, {
       dni: this.dniFile,
       fotos: this.fotoFiles,
@@ -719,6 +791,75 @@ async confirmarGuardarDraft() {
     if (!resp?.ok) {
       throw new Error('Respuesta del backend sin ok');
     }
+      */
+
+    const controlRes = await this.api.crearControl({
+      codigo: String(registro.datos?.codigo ?? ''),
+      telefono_contacto: String(registro.datos?.telefono ?? ''),
+      estado: 'PENDIENTE',
+    });
+
+
+    const idControl = controlRes?.id_control ?? controlRes?.idControl;
+    if (!idControl) throw new Error('Backend no devolvió id_control');
+
+    /*
+    const fichaRes = await this.api.crearFicha({
+      id_control: idControl,
+      ...registro.datos,
+    });
+    */
+
+
+   const firmaDataUrl = registro.datos?.firmaDataUrl ?? null;
+//const firmaBase64 = firmaDataUrl ? firmaDataUrl.split(',')[1] : null;
+const firmaBase64 = this.getFirmaBase64Reducida();    
+const fichaPayload = {
+      agua_utilizada: registro.datos?.aguaSeleccionados ?? [],
+tipo_alumbrado: registro.datos?.alumbradoSeleccionados ?? [],
+servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
+
+  id_control: idControl,
+  codigo: String(registro.datos?.codigo ?? ''),
+  telefono_contacto: String(registro.datos?.telefono ?? ''),
+  centro_poblado: String((registro.datos?.centrosSeleccionados?.[0] ?? '') ?? ''), // temporal
+  nombres_apellidos: String(registro.datos?.jefeHogarNombres ?? ''),
+  dni: String(registro.datos?.dni ?? ''),
+  audio: null,
+  total_ambientes: registro.datos?.totalAmbientes ?? null,
+  anios_construccion: registro.datos?.aniosConstruccion ?? null,
+  //agua_utilizada: JSON.stringify(registro.datos?.aguaSeleccionados ?? []),
+  tiene_desague: registro.datos?.desague ?? null,
+  necesidades_fisiologicas: registro.datos?.necesidadSeleccionada ?? null,
+  //tipo_alumbrado: JSON.stringify(registro.datos?.alumbradoSeleccionados ?? []),
+  //servicios_edificacion: JSON.stringify(registro.datos?.serviciosSeleccionados ?? []),
+  nivel_estudio: registro.datos?.nivelEstudioSeleccionado ?? null,
+  centros_educativos: registro.datos?.centrosEducativosCercanos ?? null,
+  tiempo_acceso: registro.datos?.tiempoAcceso ?? null,
+  sintomas_recientes: registro.datos?.sintomaUltimas4Semanas ?? null,
+  centro_salud_cercano: registro.datos?.saludCercanos ?? null,
+  ocupacion_principal: registro.datos?.ocupacionPrincipalSeleccionada ?? null,
+  ocupacion_secundaria: registro.datos?.ocupacionSecundaria ?? null,
+  frecuencia_ingreso: registro.datos?.frecuenciaIngresoSeleccionada ?? null,
+  tipo_riego: registro.datos?.riegoSeleccionado ?? null,
+  produccion_agricola: registro.datos?.produccionAgricolaTotal ?? null,
+  produccion_pecuaria: registro.datos?.produccionPecuariaTotalSeleccionada ?? null,
+  vende_cultivos: registro.datos?.vendeCultivos ?? null,
+  latitud: registro.datos?.latitud ?? null,
+  longitud: registro.datos?.longitud ?? null,
+  altitud: null,
+  precision_gps: null,
+
+  registro_digital_dni: firmaBase64
+  //registro_digital_dni: firmaBase64,
+  //registro_digital_dni: registro.datos?.firmaDataUrl ?? null, // si eso es lo que quieren guardar
+};
+
+const fichaRes = await this.api.crearFicha(fichaPayload);
+const idFicha = fichaRes.id_ficha;
+
+    registro.idControl = idControl;
+    registro.idFicha = idFicha ?? null;
 
     // Se guarda OK -> marcar ENVIADO en localStorage
     registro.estado = 'ENVIADO';
@@ -1127,7 +1268,8 @@ private limpiarFormulario() {
   const hora  = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
   return { fecha, hora };
-}
+ }
 
+ 
 
 }

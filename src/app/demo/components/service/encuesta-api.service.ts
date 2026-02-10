@@ -2,15 +2,23 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Registro } from '../model/Registro';
+import { ConfigService } from './config.service';
+
+export interface CrearFichaResponse {
+  id_ficha: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class EncuestaApiService {
-  private baseUrl = ''; // puerto a backend
-
   private readonly MOCK_KEY = 'backend_mock_encuestas';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private config: ConfigService) {}
 
+  private get baseUrl() {
+    return this.config.getApiUrl();
+  }
+
+  /*
   async enviar(
     registro: Registro,
     files: { dni?: File | null; fotos: File[]; audio?: File | null }
@@ -60,6 +68,7 @@ export class EncuestaApiService {
       this.http.post<{ ok: boolean; id: string }>(`${this.baseUrl}/encuestas`, fd)
     );
   }
+  */
 
   private fileMeta(file: File) {
     return {
@@ -69,4 +78,86 @@ export class EncuestaApiService {
       lastModified: file.lastModified,
     };
   }
+
+
+  
+  crearFicha(payload: any): Promise<CrearFichaResponse>  {
+  const b01 = (v: any) => (v ? 1 : 0);
+  const numOrNull = (v: any) =>
+  (v === null || v === undefined || v === '' ? null : Number(v));
+
+  const n0  = (v: any) => (v === null || v === undefined || v === '' ? 0 : Number(v));
+
+  const payloadFixed = {
+    ...payload,
+    
+   
+    uso_area_afectada: n0(payload?.uso_area_afectada),
+    tenencia_edificacion: n0(payload?.tenencia_edificacion),
+    tiempo_demora_establecimiento: n0(payload?.tiempo_demora_establecimiento),
+    atencion_enfermedad: n0(payload?.atencion_enfermedad),
+
+
+    tiene_desague: b01(payload?.tiene_desague),
+    vende_cultivos: b01(payload?.vende_cultivos),
+    centro_salud_cercano: b01(payload?.centro_salud_cercano),
+    sintomas_recientes: b01(payload?.sintomas_recientes),
+    tiempo_acceso: b01(payload?.tiempo_acceso),
+    centros_educativos: b01(payload?.centros_educativos),
+    ocupacion_secundaria: b01(payload?.ocupacion_secundaria),
+
+
+    //registro_digital_dni: null,
+    registro_digital_dni: payload?.registro_digital_dni ?? null,
+
+    latitud: numOrNull(payload?.latitud),
+longitud: numOrNull(payload?.longitud),
+altitud: numOrNull(payload?.altitud),
+precision_gps: numOrNull(payload?.precision_gps),
+
+ 
+    total_ambientes: n0(payload?.total_ambientes),
+    anios_construccion: n0(payload?.anios_construccion),
+    necesidades_fisiologicas: n0(payload?.necesidades_fisiologicas),
+    nivel_estudio: n0(payload?.nivel_estudio),
+    ocupacion_principal: n0(payload?.ocupacion_principal),
+    frecuencia_ingreso: n0(payload?.frecuencia_ingreso),
+    tipo_riego: n0(payload?.tipo_riego),
+    produccion_agricola: n0(payload?.produccion_agricola),
+    produccion_pecuaria: n0(payload?.produccion_pecuaria),
+
+  };
+
+  console.log('crearFicha payloadFixed FINAL:', JSON.stringify(payloadFixed));
+   return firstValueFrom(
+    this.http.post<CrearFichaResponse>(this.url('/fichas'), payloadFixed)
+  );
+}
+
+
+  actualizarEstadoControl(id_control: number, estado: string) {
+    return firstValueFrom(this.http.put<any>(this.url(`/controles/${id_control}`), { estado }));
+  }
+
+  crearControl(payload: { codigo: string; telefono_contacto: string; estado: string }) {
+      return firstValueFrom(this.http.post<any>(this.url('/controles'), payload));
+  }
+
+  subirFoto(payload: { id_ficha: number; url_foto: string; tipo_foto?: string; origen?: string }) {
+    return firstValueFrom(this.http.post<any>(this.url('/fotos'), {
+      id_ficha: payload.id_ficha,
+      url_foto: payload.url_foto,
+      tipo_foto: payload.tipo_foto ?? 'imagen',
+      origen: payload.origen ?? 'app',
+    }));
+  }
+
+  private url(path: string) {
+    const base = (this.baseUrl ?? '').replace(/\/+$/, ''); 
+    const p = path.replace(/^\/+/, '');
+    return `${base}/${p}`;
+  }
+
+
+
 }

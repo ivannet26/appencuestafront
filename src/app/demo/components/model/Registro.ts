@@ -19,4 +19,6 @@ export interface Registro {
     fotos: DatosAdjunto[];
     audio?: DatosAdjunto | null;
   };
+  idControl?: number | null;
+  idFicha?: number | null;
 }
