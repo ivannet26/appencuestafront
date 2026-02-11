@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Registro } from '../model/Registro';
 import { EstadoRegistro } from '../model/EstadoRegistro';
 import { EncuestaApiService } from './encuesta-api.service';
-import { CrearFichaResponse } from './encuesta-api.service';
+import { valorATextoBack } from '../../../shared/encuesta-detalle';
 
 @Injectable({ providedIn: 'root' })
 export class RegistroService {
@@ -101,10 +101,10 @@ export class RegistroService {
 
  async guardarBorradorConSync(
   registro: any,
-  media: { dni:File | null; fotos:File[]; audio:File | null}
+  media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null }
  ): Promise<{ modo: 'online' | 'offline'; tieneMedia: boolean}> {
   
-  const tieneMedia = !!media.dni || (media.fotos?.length ?? 0) > 0 || !!media.audio;
+  const tieneMedia = !!media.dni || (media.fotos?.length ?? 0) > 0 || !!media.audio || !!media.firmaBase64; 
 
   await this.guardarRegistro(registro);
   if (!navigator.onLine){
@@ -146,23 +146,24 @@ export class RegistroService {
   return Number(id);
  }
 
- private async crearFichaBack(registro: any, idControl: number): Promise<number> {
+async crearFichaBack(registro: any, idControl: number): Promise<number> {
   
   const b01 = (v: any) => (v ? 1 : 0);
   const n0  = (v: any) => (v === null || v === undefined || v === '' ? 0 : Number(v));
 
   const fichaPayload = {
     id_control: idControl,
-    
-agua_utilizada: registro.datos?.aguaSeleccionados ?? [],
-tipo_alumbrado: registro.datos?.alumbradoSeleccionados ?? [],
-servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
+
+    agua_utilizada: valorATextoBack(registro.datos?.aguaSeleccionados, { type: 'array', options: 'agua' }) ?? '',
+    tipo_alumbrado: valorATextoBack(registro.datos?.alumbradoSeleccionados, { type: 'array', options: 'alumbrado' }) ?? '',
+    servicios_edificacion: valorATextoBack(registro.datos?.serviciosSeleccionados, { type: 'array', options: 'servicios' }) ?? '',
 
     codigo: String(registro.datos?.codigo ?? ''),
     telefono_contacto: String(registro.datos?.telefono ?? ''),
     nombres_apellidos: String(registro.datos?.jefeHogarNombres ?? ''),
     dni: String(registro.datos?.dni ?? ''),
-    centro_poblado: String(registro.datos?.centrosSeleccionados?.[0] ?? ''),
+    
+    centro_poblado: valorATextoBack(registro.datos?.centrosSeleccionados, { type: 'array', options: 'centrosPoblados' }) ?? '',
     audio: null,
 
     //agua_utilizada: JSON.stringify(registro.datos?.aguaSeleccionados ?? []),
@@ -172,13 +173,15 @@ servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
     total_ambientes: registro.datos?.totalAmbientes ?? 0,
     anios_construccion: registro.datos?.aniosConstruccion ?? 0,
 
-    necesidades_fisiologicas: registro.datos?.necesidadSeleccionada ?? 0,
-    nivel_estudio: registro.datos?.nivelEstudioSeleccionado ?? 0,
+    necesidades_fisiologicas: valorATextoBack(registro.datos?.necesidadSeleccionada, { type: 'single', options: 'necesidades' }) ?? '',
+    nivel_estudio: valorATextoBack(registro.datos?.nivelEstudioSeleccionado, { type: 'single', options: 'nivelesEstudio' }) ?? '',
+    ocupacion_principal: valorATextoBack(registro.datos?.ocupacionPrincipalSeleccionada, { type: 'single', options: 'ocupacionPrincipal' }) ?? '',
+    frecuencia_ingreso: valorATextoBack(registro.datos?.frecuenciaIngresoSeleccionada, { type: 'single', options: 'frecuenciaIngreso' }) ?? '',
+    tipo_riego: valorATextoBack(registro.datos?.riegoSeleccionado, { type: 'single', options: 'riego' }) ?? '',
 
-    ocupacion_principal: registro.datos?.ocupacionPrincipalSeleccionada ?? 0,
-    frecuencia_ingreso: registro.datos?.frecuenciaIngresoSeleccionada ?? 0,
+    uso_area_afectada: valorATextoBack(registro.datos?.usosAreaSeleccionados, { type: 'array', options: 'usosArea' }) ?? '',
+    tenencia_edificacion: valorATextoBack(registro.datos?.tenenciaSeleccionada, { type: 'single', options: 'tenencias' }) ?? '',
 
-    tipo_riego: registro.datos?.riegoSeleccionado ?? 0,
     produccion_agricola: registro.datos?.produccionAgricolaTotal ?? 0,
     produccion_pecuaria: registro.datos?.produccionPecuariaTotalSeleccionada ?? 0,
 
@@ -186,8 +189,6 @@ servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
     longitud: registro.datos?.longitud ?? 0,
     altitud: 0,
     precision_gps: 0,
-    uso_area_afectada: 0,
-    tenencia_edificacion: 0,
     tiempo_demora_establecimiento: 0,
     atencion_enfermedad: 0,
 
@@ -199,6 +200,7 @@ servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
     centros_educativos: registro.datos?.centrosEducativosCercanos ? 1 : 0,
     ocupacion_secundaria: registro.datos?.ocupacionSecundaria ? 1 : 0,
 
+    //registro_digital_dni: registro.datos?.firmaBase64Reducida ?? null, 
     registro_digital_dni: null,
   };
 
@@ -219,23 +221,96 @@ servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
 }
 
 
+/*
+async subirMedia(idFicha: number, media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null },codigoFicha: string = ''){
+  if (!media.firmaBase64) return;
 
- private async subirMedia(idFicha: number, media: { dni: File | null; fotos: File[]; audio: File | null }){
- 
- /*
-  if(media.fotos?.length){
-    for(const f of media.fotos){
-      await this.encuestaApi.subirFoto({idFicha, file:f});
-    }
-  }
-  if(media.audio){
-    await this.encuestaApi.subirAudio({ idFicha, file: media.audio });
-  }
+  const body = {
+    archivo_base64: media.firmaBase64,
+    id_ficha: idFicha,
+    codigo_ficha: codigoFicha ?? '',
+    tipo: 'firma',
+  };
 
-  if(media.dni){
-    await this.encuestaApi.subirDni({ idFicha, file: media.dni });
-  }
-    */
-   return;
+  await this.encuestaApi.subirArchivoBase64(body);
  }
+*/
+
+ async subirMedia(
+  idFicha: number,
+  media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null },
+  codigoFicha: string = ''
+): Promise<{ ok: boolean; error?: any }> {
+
+  try {
+
+    if (media.firmaBase64) {
+      const body = {
+        archivo_base64: media.firmaBase64,
+        id_ficha: idFicha,
+        codigo_ficha: codigoFicha ?? '',
+        tipo: 'firma',
+      };
+
+      await this.encuestaApi.subirArchivoBase64(body);
+    }
+
+    return { ok: true };
+
+  } catch (error) {
+   
+    return { ok: false, error };
+  }
+}
+
+
+ private buildFichaPayload(registro: any, idControl: number) {
+  const firmaBase64 = registro.datos?.firmaBase64Reducida ?? null; 
+
+  return {
+    id_control: idControl,
+    codigo: String(registro.datos?.codigo ?? ''),
+    telefono_contacto: String(registro.datos?.telefono ?? ''),
+    nombres_apellidos: String(registro.datos?.jefeHogarNombres ?? ''),
+    dni: String(registro.datos?.dni ?? ''),
+
+   
+    centro_poblado: valorATextoBack(registro.datos?.centrosSeleccionados, { type:'array', options:'centrosPoblados' }),
+    agua_utilizada: valorATextoBack(registro.datos?.aguaSeleccionados, { type:'array', options:'agua' }),
+    tipo_alumbrado: valorATextoBack(registro.datos?.alumbradoSeleccionados, { type:'array', options:'alumbrado' }),
+    servicios_edificacion: valorATextoBack(registro.datos?.serviciosSeleccionados, { type:'array', options:'servicios' }),
+
+    
+    uso_area_afectada: valorATextoBack(registro.datos?.usosAreaSeleccionados, { type:'array', options:'usosArea' }),
+    tenencia_edificacion: valorATextoBack(registro.datos?.tenenciaSeleccionada, { type:'single', options:'tenencias' }),
+    necesidades_fisiologicas: valorATextoBack(registro.datos?.necesidadSeleccionada, { type:'single', options:'necesidades' }),
+    nivel_estudio: valorATextoBack(registro.datos?.nivelEstudioSeleccionado, { type:'single', options:'nivelesEstudio' }),
+    ocupacion_principal: valorATextoBack(registro.datos?.ocupacionPrincipalSeleccionada, { type:'single', options:'ocupacionPrincipal' }),
+    frecuencia_ingreso: valorATextoBack(registro.datos?.frecuenciaIngresoSeleccionada, { type:'single', options:'frecuenciaIngreso' }),
+    tipo_riego: valorATextoBack(registro.datos?.riegoSeleccionado, { type:'single', options:'riego' }),
+
+    // números reales
+    total_ambientes: registro.datos?.totalAmbientes ?? null,
+    anios_construccion: registro.datos?.aniosConstruccion ?? null,
+    produccion_agricola: registro.datos?.produccionAgricolaTotal ?? null,
+    produccion_pecuaria: registro.datos?.produccionPecuariaTotalSeleccionada ?? null,
+    latitud: registro.datos?.latitud ?? null,
+    longitud: registro.datos?.longitud ?? null,
+
+    // booleanos 
+    tiene_desague: registro.datos?.desague ? 1 : 0,
+    vende_cultivos: registro.datos?.vendeCultivos ? 1 : 0,
+    centro_salud_cercano: registro.datos?.saludCercanos ? 1 : 0,
+    sintomas_recientes: registro.datos?.sintomaUltimas4Semanas ? 1 : 0,
+    centros_educativos: registro.datos?.centrosEducativosCercanos ? 1 : 0,
+    ocupacion_secundaria: registro.datos?.ocupacionSecundaria ? 1 : 0,
+
+    // firma
+    registro_digital_dni: registro.datos?.firmaBase64Reducida ?? null, 
+
+    audio: null,
+    altitud: null,
+    precision_gps: null,
+  };
+}
 }

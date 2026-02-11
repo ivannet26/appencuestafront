@@ -92,8 +92,14 @@ export class EncuestaApiService {
     ...payload,
     
    
-    uso_area_afectada: n0(payload?.uso_area_afectada),
-    tenencia_edificacion: n0(payload?.tenencia_edificacion),
+    uso_area_afectada: payload?.uso_area_afectada ?? null,
+    tenencia_edificacion: payload?.tenencia_edificacion ?? null,
+    necesidades_fisiologicas: payload?.necesidades_fisiologicas ?? null,
+    nivel_estudio: payload?.nivel_estudio ?? null,
+    ocupacion_principal: payload?.ocupacion_principal ?? null,
+    frecuencia_ingreso: payload?.frecuencia_ingreso ?? null,
+    tipo_riego: payload?.tipo_riego ?? null,
+
     tiempo_demora_establecimiento: n0(payload?.tiempo_demora_establecimiento),
     atencion_enfermedad: n0(payload?.atencion_enfermedad),
 
@@ -107,22 +113,17 @@ export class EncuestaApiService {
     ocupacion_secundaria: b01(payload?.ocupacion_secundaria),
 
 
-    //registro_digital_dni: null,
-    registro_digital_dni: payload?.registro_digital_dni ?? null,
+    registro_digital_dni: null,
+    //registro_digital_dni: payload?.registro_digital_dni ?? null,
 
     latitud: numOrNull(payload?.latitud),
-longitud: numOrNull(payload?.longitud),
-altitud: numOrNull(payload?.altitud),
-precision_gps: numOrNull(payload?.precision_gps),
+    longitud: numOrNull(payload?.longitud),
+    altitud: numOrNull(payload?.altitud),
+    precision_gps: numOrNull(payload?.precision_gps),
 
  
     total_ambientes: n0(payload?.total_ambientes),
     anios_construccion: n0(payload?.anios_construccion),
-    necesidades_fisiologicas: n0(payload?.necesidades_fisiologicas),
-    nivel_estudio: n0(payload?.nivel_estudio),
-    ocupacion_principal: n0(payload?.ocupacion_principal),
-    frecuencia_ingreso: n0(payload?.frecuencia_ingreso),
-    tipo_riego: n0(payload?.tipo_riego),
     produccion_agricola: n0(payload?.produccion_agricola),
     produccion_pecuaria: n0(payload?.produccion_pecuaria),
 
@@ -158,6 +159,11 @@ precision_gps: numOrNull(payload?.precision_gps),
     return `${base}/${p}`;
   }
 
+  subirArchivoBase64(body: {archivo_base64: string;id_ficha: number;codigo_ficha?: string;tipo?: string;}): Promise<any> {
+    return firstValueFrom(
+      this.http.post(this.url('/fotos'), body)
+    );
+  }
 
 
 }

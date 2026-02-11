@@ -160,3 +160,23 @@ export function registroAListaPreview(registro: Registro | null): Array<{ label:
     }))
     .filter(x => x.value !== '');
 }
+
+export function valorATextoBack (v: any, field?: { type?: FieldType; options?: OptionSource }): string | null{
+  if (v == null || v == undefined || v == '') return null;
+
+  if (field?.type == 'boolean') return v == true ? 'Si' : v === false ? 'No' : null;
+
+  if (field?.options) {
+    const map = (optionMaps as any)[field.options];
+    if (!map) return String(v);
+
+    if (field.type === 'array') {
+      const arr = Array.isArray(v) ? v : [];
+      return arr.map((id: any) => map.get(Number(id)) ?? String(id)).join(', ');
+    }
+    return map.get(Number(v)) ?? String(v);
+  }
+
+  if (Array.isArray(v)) return v.join(', ');
+  return String(v);
+}

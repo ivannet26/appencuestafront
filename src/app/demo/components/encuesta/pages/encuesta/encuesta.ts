@@ -182,6 +182,7 @@ riegoSeleccionado: number | null = null;
   riegoOpciones = RIEGO;
 
 
+  isSubmitting = false;
 
   ngAfterViewInit() {
     this.initCanvas();
@@ -196,162 +197,6 @@ riegoSeleccionado: number | null = null;
     window.addEventListener('resize', () => this.resizeCanvas());
   }
 
-/*
-  centrosPoblados = [
-    { nombre: 'ANEXO MUYQUE', id: 1 },
-    { nombre: 'ANEXO SHIGUES', id: 2 },
-    { nombre: 'CASERIO BACAS', id: 3 },
-    { nombre: 'OTROS LA TUNA', id: 4 },
-    { nombre: 'PUEBLO CHUGAY', id: 5 },
-    { nombre: 'ANEXO CHAGUAL', id: 6 },
-    { nombre: 'ANEXO EL USHNO', id: 7 },
-    { nombre: 'OTROS LA CHIRA', id: 8 },
-    { nombre: 'ANEXO YANASARA', id: 9 },
-    { nombre: 'CASERIO SHALAR', id: 10 },
-    { nombre: 'ANEXO CORRALES', id: 11 },
-    { nombre: 'ANEXO PILANCON', id: 12 },
-    { nombre: 'ANEXO TRAPICHE', id: 13 },
-    { nombre: 'OTROS CONTADERA', id: 14 },
-    { nombre: 'ANEXO CACHURBAL', id: 15 },
-    { nombre: 'ANEXO TAYAPAMPA', id: 16 },
-    { nombre: 'CASERIO CHUSGON', id: 17 },
-    { nombre: 'ANEXO SARGOLLPA', id: 18 },
-    { nombre: 'ANEXO MANZANITO', id: 19 },
-    { nombre: 'CASERIO GUALANGA', id: 20 },
-    { nombre: 'ANEXO PURGATORIO', id: 21 },
-    { nombre: 'ANEXO SAN ISIDRO', id: 22 },
-    { nombre: 'CASERIO COCHORCO', id: 23 },
-    { nombre: 'OTROS LLUYALLACO', id: 24 },
-    { nombre: 'ANEXO PAUCAPAMPA', id: 25 },
-    { nombre: 'OTROS CEBADAPAMPA', id: 26 },
-    { nombre: 'PUEBLO ARICAPAMPA', id: 27 },
-    { nombre: 'OTROS PALLAR BAJO', id: 28 },
-    { nombre: 'OTROS PUQUIO AZUL', id: 29 },
-    { nombre: 'OTROS LOS ESPINOS', id: 30 },
-    { nombre: 'CASERIO COCHABAMBA', id: 31 },
-    { nombre: 'CASERIO SHIRACPATA', id: 32 },
-    { nombre: 'ANEXO PIEDRA CHICA', id: 33 },
-    { nombre: 'CASERIO PAMPAMARCA', id: 34 },
-    { nombre: 'ANEXO FALSO CORRAL', id: 35 },
-    { nombre: 'ANEXO CHAMANACUCHO', id: 36 },
-    { nombre: 'CASERIO CHAGUALITO', id: 37 },
-    { nombre: 'CASERIO CHINACPAMPA', id: 38 },
-    { nombre: 'ANEXO PIEDRA GRANDE', id: 39 },
-    { nombre: 'ANEXO ACEQUIA PUNTA', id: 40 },
-    { nombre: 'CASERIO HUAMANMARCA', id: 41 },
-    { nombre: 'OTROS PAN DE AZUCAR', id: 42 },
-    { nombre: 'CASERIO SITABAMBITA', id: 43 },
-    { nombre: 'OTROS NUEVO SOQUIAN', id: 44 },
-    { nombre: 'CASERIO MOLINO VIEJO', id: 45 },
-    { nombre: 'CASERIO CHUGOLLPAQUE', id: 46 },
-    { nombre: 'CASERIO SAN SALVADOR', id: 47 },
-    { nombre: 'CASERIO LA ACHUPALLA', id: 48 },
-    { nombre: 'OTROS PAMPA DEL CHINO', id: 49 },
-    { nombre: 'CASERIO SAN JUAN BAJO', id: 50 },
-    { nombre: 'OTROS COLPA YANASARINA', id: 51 },
-    { nombre: 'CASERIO QUEBRADA HONDA', id: 52 },
-    { nombre: 'CASERIO PAMPA DEL CONDOR', id: 53 },
-    { nombre: 'UNIDAD AGROPECUARIA CALQUICHE', id: 54 },
-    { nombre: 'UNIDAD AGROPECUARIA LOS JARDINES', id: 55 },
-  ];
-
-
-  usosArea = [
-    { nombre: 'Agrícola', id: 1 },
-    { nombre: 'Pecuario', id: 2 },
-    { nombre: 'Forestal', id: 3 },
-    { nombre: 'Vivienda', id: 4 },
-    { nombre: 'Establecimiento comercial', id: 5 },
-    { nombre: 'Vivienda agrícola', id: 6 },
-    { nombre: 'Vivienda pecuaria', id: 7 },
-    { nombre: 'Vivienda comercio', id: 8 },
-    { nombre: 'Otro', id: 9 },
-  ];
-
-  tenencias = [
-    { id: 1, nombre: 'Edificación Propia', selected: false },
-    { id: 2, nombre: 'Edificación Alquilada', selected: false },
-    { id: 3, nombre: 'Edificación Prestada', selected: false },
-    { id: 4, nombre: 'Otro especificar', selected: false },
-  ];
-
-  aguaOpciones:  OpcionCheck[] = [
-    { id: 1, nombre: 'Red pública', selected: false},
-    { id: 2, nombre: 'Acequia', selected: false },
-    { id: 3, nombre: 'Pozo' , selected: false},
-    { id: 4, nombre: 'Río' , selected: false},
-    { id: 5, nombre: 'Otro', selected: false },
-  ];
-
-
-  
-  necesidadesOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Baño', selected: false },
-    { id: 2, nombre: 'Letrina', selected: false },
-    { id: 3, nombre: 'Libre', selected: false },
-    { id: 9, nombre: 'Otro', selected: false },
-  ];
-  
-  alumbradoOpciones = [
-    { id: 1, nombre: 'Eléctrico'},
-    { id: 2, nombre: 'Mechero' },
-    { id: 3, nombre: 'Vela' },
-    { id: 4, nombre: 'Ninguno' },
-    { id: 5, nombre: 'Otro' },
-  ];
-
-
-
-  serviciosEdificacion: OpcionCheck[] = [
-    { id: 1, nombre: 'Teléfono fijo' , selected: false },
-    { id: 2, nombre: 'Teléfono celular' , selected: false },
-    { id: 3, nombre: 'TV' , selected: false },
-    { id: 4, nombre: 'Cable' , selected: false },
-    { id: 5, nombre: 'Internet' , selected: false },
-  ];
-  
-  nivelesEstudio = [
-    { id: 1, nombre: 'Primaria incompleta' },
-    { id: 2, nombre: 'Primaria completa' },
-    { id: 3, nombre: 'Secundaria incompleta' },
-    { id: 4, nombre: 'Secundaria completa' },
-    { id: 5, nombre: 'Técnica' },
-    { id: 6, nombre: 'Superior incompleta' },
-    { id: 7, nombre: 'Superior completa' },
-    { id: 8, nombre: 'Otro' },
-  ];
-
-
-
-  atencionEmergenciaOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Hospital', selected: false },
-    { id: 2, nombre: 'Centro de salud', selected: false },
-    { id: 3, nombre: 'Puesto de salud', selected: false },
-    { id: 4, nombre: 'Otro', selected: false },
-  ];
-  
-  ocupacionPrincipalOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Agricultor', selected: false },
-    { id: 2, nombre: 'Comerciante', selected: false },
-    { id: 3, nombre: 'Empleado', selected: false },
-    { id: 4, nombre: 'Otros', selected: false },
-  ];
-  
-  
-  frecuenciaIngresoOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Diario', selected: false },
-    { id: 2, nombre: 'Semanal', selected: false },
-    { id: 3, nombre: 'Quincenal', selected: false },
-    { id: 4, nombre: 'Mensual', selected: false },
-  ];
-
-  riegoOpciones: OpcionCheck[] = [
-    { id: 1, nombre: 'Secano', selected: false },
-    { id: 2, nombre: 'Canal de riego', selected: false },
-    { id: 3, nombre: 'Otro', selected: false },
-  ];
-
-*/
 
   async ngOnInit() {
 
@@ -740,58 +585,48 @@ private getFirmaBase64Reducida(): string | null {
   return dataUrl.split(',')[1] ?? null;
 }
 
-  async onSubmit() {
-    /*
-  if (this.fotoFiles.length < 1) {
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Faltan fotos',
-      detail: 'Adjunta mínimo 1 foto',
-    });
-    return;
-  }
-    */
+ async onSubmit() {
+  if (this.isSubmitting) return;
+  this.isSubmitting = true;
 
-  const online = navigator.onLine;
-  if (!online) {
-    const registroPendiente = await this.construirRegistro('PENDIENTE');
-    const { fecha, hora } = this.FechaHora();
-    registroPendiente.fechaFinalizado = fecha;
-    registroPendiente.horaFinalizado = hora;
-    await this.registroService.guardarRegistro(registroPendiente);
+  const mediaSnapshot = {
+    dni: this.dniFile ?? null,
+    fotos: [...(this.fotoFiles ?? [])],
+    audio: this.audioFile ?? null,
+    firmaBase64: this.getFirmaBase64Reducida(),
+  };
 
-    this.router.navigate(['/registros'], {
-      state: {
-        toast: { 
-          severity: 'warn', 
-          summary: 'Pendiente',
-          detail: 'Sin conexión. Se guardó como PENDIENTE para enviar luego', }
-      }
-    });
-
-    return;
-  }
-
-  // intenta enviar al backend cuando hay internet
-  const registro = await this.construirRegistro('PENDIENTE');
-
-  const { fecha, hora } = this.FechaHora();
-  registro.fechaFinalizado = fecha;
-  registro.horaFinalizado = hora;
-  await this.registroService.guardarRegistro(registro);
+  let registro: any = null; 
 
   try {
-    /*
-    const resp = await this.api.enviar(registro, {
-      dni: this.dniFile,
-      fotos: this.fotoFiles,
-      audio: this.audioFile,
-    });
+    const online = navigator.onLine;
 
-    if (!resp?.ok) {
-      throw new Error('Respuesta del backend sin ok');
+    if (!online) {
+      const registroPendiente = await this.construirRegistro('PENDIENTE');
+      const { fecha, hora } = this.FechaHora();
+      registroPendiente.fechaFinalizado = fecha;
+      registroPendiente.horaFinalizado = hora;
+      await this.registroService.guardarRegistro(registroPendiente);
+
+      this.limpiarFormulario(); 
+      this.router.navigate(['/registros'], {
+        state: {
+          toast: {
+            severity: 'warn',
+            summary: 'Pendiente',
+            detail: 'Sin conexión. Se guardó como PENDIENTE',
+          }
+        }
+      });
+      return;
     }
-      */
+
+    // online
+    registro = await this.construirRegistro('PENDIENTE');
+    const { fecha, hora } = this.FechaHora();
+    registro.fechaFinalizado = fecha;
+    registro.horaFinalizado = hora;
+    await this.registroService.guardarRegistro(registro);
 
     const controlRes = await this.api.crearControl({
       codigo: String(registro.datos?.codigo ?? ''),
@@ -799,76 +634,28 @@ private getFirmaBase64Reducida(): string | null {
       estado: 'PENDIENTE',
     });
 
-
     const idControl = controlRes?.id_control ?? controlRes?.idControl;
     if (!idControl) throw new Error('Backend no devolvió id_control');
 
-    /*
-    const fichaRes = await this.api.crearFicha({
-      id_control: idControl,
-      ...registro.datos,
-    });
-    */
+    registro.datos.firmaBase64Reducida = this.getFirmaBase64Reducida();
+    await this.registroService.guardarRegistro(registro);
 
+    const idFicha = await this.registroService.crearFichaBack(registro, idControl);
 
-   const firmaDataUrl = registro.datos?.firmaDataUrl ?? null;
-//const firmaBase64 = firmaDataUrl ? firmaDataUrl.split(',')[1] : null;
-const firmaBase64 = this.getFirmaBase64Reducida();    
-const fichaPayload = {
-      agua_utilizada: registro.datos?.aguaSeleccionados ?? [],
-tipo_alumbrado: registro.datos?.alumbradoSeleccionados ?? [],
-servicios_edificacion: registro.datos?.serviciosSeleccionados ?? [],
+    // subir media antes de limpiar
+    console.log('firmaBase64 length', mediaSnapshot.firmaBase64?.length);
 
-  id_control: idControl,
-  codigo: String(registro.datos?.codigo ?? ''),
-  telefono_contacto: String(registro.datos?.telefono ?? ''),
-  centro_poblado: String((registro.datos?.centrosSeleccionados?.[0] ?? '') ?? ''), // temporal
-  nombres_apellidos: String(registro.datos?.jefeHogarNombres ?? ''),
-  dni: String(registro.datos?.dni ?? ''),
-  audio: null,
-  total_ambientes: registro.datos?.totalAmbientes ?? null,
-  anios_construccion: registro.datos?.aniosConstruccion ?? null,
-  //agua_utilizada: JSON.stringify(registro.datos?.aguaSeleccionados ?? []),
-  tiene_desague: registro.datos?.desague ?? null,
-  necesidades_fisiologicas: registro.datos?.necesidadSeleccionada ?? null,
-  //tipo_alumbrado: JSON.stringify(registro.datos?.alumbradoSeleccionados ?? []),
-  //servicios_edificacion: JSON.stringify(registro.datos?.serviciosSeleccionados ?? []),
-  nivel_estudio: registro.datos?.nivelEstudioSeleccionado ?? null,
-  centros_educativos: registro.datos?.centrosEducativosCercanos ?? null,
-  tiempo_acceso: registro.datos?.tiempoAcceso ?? null,
-  sintomas_recientes: registro.datos?.sintomaUltimas4Semanas ?? null,
-  centro_salud_cercano: registro.datos?.saludCercanos ?? null,
-  ocupacion_principal: registro.datos?.ocupacionPrincipalSeleccionada ?? null,
-  ocupacion_secundaria: registro.datos?.ocupacionSecundaria ?? null,
-  frecuencia_ingreso: registro.datos?.frecuenciaIngresoSeleccionada ?? null,
-  tipo_riego: registro.datos?.riegoSeleccionado ?? null,
-  produccion_agricola: registro.datos?.produccionAgricolaTotal ?? null,
-  produccion_pecuaria: registro.datos?.produccionPecuariaTotalSeleccionada ?? null,
-  vende_cultivos: registro.datos?.vendeCultivos ?? null,
-  latitud: registro.datos?.latitud ?? null,
-  longitud: registro.datos?.longitud ?? null,
-  altitud: null,
-  precision_gps: null,
-
-  registro_digital_dni: firmaBase64
-  //registro_digital_dni: firmaBase64,
-  //registro_digital_dni: registro.datos?.firmaDataUrl ?? null, // si eso es lo que quieren guardar
-};
-
-const fichaRes = await this.api.crearFicha(fichaPayload);
-const idFicha = fichaRes.id_ficha;
+    await this.registroService.subirMedia(idFicha, mediaSnapshot);
 
     registro.idControl = idControl;
     registro.idFicha = idFicha ?? null;
 
-    // Se guarda OK -> marcar ENVIADO en localStorage
     registro.estado = 'ENVIADO';
-    const { fecha, hora } = this.FechaHora();
-    registro.fechaEnviado = fecha;
-    registro.horaEnviado = hora;
+    const fh = this.FechaHora();
+    registro.fechaEnviado = fh.fecha;
+    registro.horaEnviado = fh.hora;
     await this.registroService.guardarRegistro(registro);
 
-    //Limpiar formulario
     this.limpiarFormulario();
 
     this.router.navigate(['/registros'], {
@@ -883,23 +670,28 @@ const idFicha = fichaRes.id_ficha;
     return;
 
   } catch (err) {
-    // Cuando falla el envío -> guardarlo como PENDIENTE
-    registro.estado = 'PENDIENTE';
-    await this.registroService.guardarRegistro(registro);
+  
+    if (registro) {
+      registro.estado = 'PENDIENTE';
+      await this.registroService.guardarRegistro(registro);
+    }
 
-    this.limpiarFormulario();
     this.router.navigate(['/registros'], {
       state: {
         toast: {
           severity: 'error',
           summary: 'Error al enviar',
-          detail: 'No se pudo enviar al servidor. Se guardó como PENDIENTE.',
+          detail: 'No se pudo enviar al servidor. Se guardó como PENDIENTE',
         }
       }
     });
     return;
+
+  } finally {
+    this.isSubmitting = false;
   }
 }
+
 
 
 
