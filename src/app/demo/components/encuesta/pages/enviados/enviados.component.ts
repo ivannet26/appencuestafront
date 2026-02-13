@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-
+import { ControlService } from '../../../service/control.service';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { Registro } from '../../../model/Registro';
@@ -26,8 +26,18 @@ export class EnviadosComponent {
   previewVisible=false;
   preview:Registro|null=null;
 
+  previewFotosUrls: string[] = [];
+  previewDniUrl: string | null = null;
+  cargandoMedia = false;
 
-  constructor(private registroService: RegistroService, private router: Router) {}
+  audioPreviewUrl: string | null = null;
+  loadingAudio = false;
+
+
+  constructor(
+    private registroService: RegistroService, 
+    private controlService: ControlService,
+    private router: Router) {}
 
   async ngOnInit(){
     await this.cargar();
@@ -47,9 +57,36 @@ export class EnviadosComponent {
     this.router.navigate(['/registros']);
   }
 
-  ver(r: Registro) {
+  async ver(r: Registro) {
     this.preview = r;
     this.previewVisible = true;
+
+    this.previewFotosUrls = [];
+    this.previewDniUrl = null;
+
+    if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
+    this.audioPreviewUrl = null;
+    this.loadingAudio = false;
+    
+    if (!r.idFicha) return;
+    this.cargandoMedia = true;
+    
+    try {
+      const fotos = await this.registroService.listarFotosPorFicha(r.idFicha);
+      this.previewFotosUrls = (fotos ?? [])
+      .map(f => f?.url_foto)
+      .filter(Boolean);
+
+      this.previewDniUrl =
+      fotos.find(f => (f?.tipo_foto ?? '').toLowerCase() === 'dni')?.url_foto ?? null;
+
+      await this.cargarAudioPreview(r.idFicha);
+      
+    } catch (e) {
+      console.error('No se pudo cargar fotos:', e);
+    } finally {
+      this.cargandoMedia = false;
+    }
   }
 
   cerrarPreview() {
@@ -101,5 +138,33 @@ private formatearValor(
   return String(v);
 }
 */
+
+
+ getFirmaPreview(value?: string | null) {
+  if (!value) return null;
+  if (value.startsWith('data:image/')) return value;
+
+  const isPng = value.startsWith('iVBOR');// PNG
+  const isJpg = value.startsWith('/9j/'); // JPEG
+
+  const mime = isPng ? 'image/png' : isJpg ? 'image/jpeg' : 'image/png';
+  return `data:${mime};base64,${value}`;
+}
+
+ async cargarAudioPreview(idFicha: number) {
+  if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
+  this.audioPreviewUrl = null;
+  this.loadingAudio = true;
+
+  try {
+    const blob = await this.controlService.obtenerAudioFichaBlob(idFicha);
+    this.audioPreviewUrl = URL.createObjectURL(blob);
+  } catch (e) {
+    console.error('No se pudo cargar audio:', e);
+    this.audioPreviewUrl = null;
+  } finally {
+    this.loadingAudio = false;
+  }
+}
 
 }

@@ -915,7 +915,7 @@
                  accept="image/*"
                  capture="environment"
                  multiple
-                 (change)="onFotoFilesSelected($event, fotoInput)"
+                 (change)="onFotosSelected($event, fotoInput)"
                  class="hidden"
                  />
 
@@ -936,7 +936,7 @@
                     icon="pi pi-trash"
                     class="p-button-secondary"
                     [disabled]="fotoFiles.length === 0"
-                    (click)="clearAllFoto(fotoInput)"
+                    (click)="clearAllFotos(fotoInput)"
                     ></button>
                 </div>
 
@@ -951,7 +951,7 @@
                         <button
                         type="button"
                         class="absolute top-1 right-1 bg-white/80 rounded-full p-2"
-                        (click)="removeFotoAt(i, fotoInput)"
+                        (click)="removeFoto(i, fotoInput)"
                         aria-label="Eliminar foto">
                         <i class="pi pi-times text-red-600"></i>
                     </button>

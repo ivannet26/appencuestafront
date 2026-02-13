@@ -181,6 +181,11 @@ riegoSeleccionado: number | null = null;
   frecuenciaIngresoOpciones = FRECUENCIA_INGRESO;
   riegoOpciones = RIEGO;
 
+  //fotoFiles1: File[] = [];
+  //fotoPreviews1: string[] = [];
+  //fotoFiles2: File[] = [];
+  //fotoPreviews2: string[] = [];
+
 
   isSubmitting = false;
 
@@ -444,6 +449,7 @@ if (dataUrl && dataUrl.length > 100) {
       return Promise.all(files.map(toDataUrl));
     }
 
+    /*
     async onFotoFilesSelected(event: Event, input: HTMLInputElement) {
       const fileList = (event.target as HTMLInputElement).files;
       if (!fileList) return;
@@ -457,7 +463,38 @@ if (dataUrl && dataUrl.length > 100) {
       // permite seleccionar de nuevo el mismo archivo
       input.value = '';
     }
+      
 
+    async onFotoFilesSelected(
+  event: Event,
+  input: HTMLInputElement,
+  slot: 1 | 2
+) {
+  const fileList = (event.target as HTMLInputElement).files;
+  if (!fileList) return;
+
+  const selected = Array.from(fileList).filter(f => this.isImage(f));
+
+  const currentFiles = slot === 1 ? this.fotoFiles1 : this.fotoFiles2;
+  const remaining = 10 - currentFiles.length;
+  const toAdd = selected.slice(0, Math.max(0, remaining));
+
+  const nextFiles = [...currentFiles, ...toAdd];
+
+  if (slot === 1) {
+    this.fotoFiles1 = nextFiles;
+    this.fotoPreviews1 = await this.filesToPreviews(this.fotoFiles1);
+  } else {
+    this.fotoFiles2 = nextFiles;
+    this.fotoPreviews2 = await this.filesToPreviews(this.fotoFiles2);
+  }
+
+  input.value = '';
+}*/
+
+
+
+/*
   removeFotoAt(index: number, input: HTMLInputElement) {
     const url = this.fotoPreviews[index];
     if (url) URL.revokeObjectURL(url); 
@@ -468,6 +505,22 @@ if (dataUrl && dataUrl.length > 100) {
     this.messageService.add({ severity: 'info', summary: 'Foto eliminada', detail: 'Se eliminó la foto seleccionada' });
   }
 
+
+removeFotoAt(i: number, input: HTMLInputElement, slot: 1 | 2) {
+  if (slot === 1) {
+    this.fotoFiles1.splice(i, 1);
+    this.fotoFiles1 = [...this.fotoFiles1];
+    this.filesToPreviews(this.fotoFiles1).then(p => this.fotoPreviews1 = p);
+  } else {
+    this.fotoFiles2.splice(i, 1);
+    this.fotoFiles2 = [...this.fotoFiles2];
+    this.filesToPreviews(this.fotoFiles2).then(p => this.fotoPreviews2 = p);
+  }
+  input.value = '';
+}
+  */
+
+  /*
   clearAllFoto(input: HTMLInputElement) {
     for (const url of this.fotoPreviews) {
       URL.revokeObjectURL(url); 
@@ -478,6 +531,13 @@ if (dataUrl && dataUrl.length > 100) {
     input.value = '';
     this.messageService.add({ severity: 'warn', summary: 'Fotos eliminadas', detail: 'Se eliminaron todas las fotos' });
   }
+    
+  clearAllFoto(input: HTMLInputElement, slot: 1 | 2) {
+  if (slot === 1) { this.fotoFiles1 = []; this.fotoPreviews1 = []; }
+  else { this.fotoFiles2 = []; this.fotoPreviews2 = []; }
+  input.value = '';
+}
+*/
 
  /* onFotoFile(event:Event){
     const input=event.target as HTMLInputElement;
@@ -579,7 +639,7 @@ private getFirmaBase64Reducida(): string | null {
   if (!canvas) return null;
 
   // JPEG reduce el tamaño
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+  const dataUrl = canvas.toDataURL('image/png', 0.6);
 
 
   return dataUrl.split(',')[1] ?? null;
@@ -588,15 +648,16 @@ private getFirmaBase64Reducida(): string | null {
  async onSubmit() {
   if (this.isSubmitting) return;
   this.isSubmitting = true;
+  let registro: any = null;
+  const firmaBase64 = this.isSignatureEmpty() ? null : this.getFirmaBase64Reducida();
 
   const mediaSnapshot = {
     dni: this.dniFile ?? null,
-    fotos: [...(this.fotoFiles ?? [])],
+    fotos: [...this.fotoFiles].slice(0, 10),
     audio: this.audioFile ?? null,
-    firmaBase64: this.getFirmaBase64Reducida(),
+    firmaBase64,
   };
-
-  let registro: any = null; 
+ 
 
   try {
     const online = navigator.onLine;
@@ -634,18 +695,26 @@ private getFirmaBase64Reducida(): string | null {
       estado: 'PENDIENTE',
     });
 
+    console.log('RESPUESTA crearControl:', controlRes);
+    console.log('KEYS crearControl:', controlRes ? Object.keys(controlRes) : null);
+
     const idControl = controlRes?.id_control ?? controlRes?.idControl;
     if (!idControl) throw new Error('Backend no devolvió id_control');
 
-    registro.datos.firmaBase64Reducida = this.getFirmaBase64Reducida();
+    registro.datos.firmaBase64Reducida = firmaBase64;
     await this.registroService.guardarRegistro(registro);
 
     const idFicha = await this.registroService.crearFichaBack(registro, idControl);
 
     // subir media antes de limpiar
     console.log('firmaBase64 length', mediaSnapshot.firmaBase64?.length);
+    console.log('dni:', this.dniFile?.name);
+    console.log('fotos:', this.fotoFiles.map(f => f.name));
 
-    await this.registroService.subirMedia(idFicha, mediaSnapshot);
+
+    const resultadoMedia = await this.registroService.subirMedia(idFicha,mediaSnapshot);
+    if(!resultadoMedia.ok) throw resultadoMedia.error;
+
 
     registro.idControl = idControl;
     registro.idFicha = idFicha ?? null;
@@ -669,7 +738,13 @@ private getFirmaBase64Reducida(): string | null {
     });
     return;
 
-  } catch (err) {
+  } catch (err: any) {
+
+    console.error('ERROR onSubmit completo:', err);
+  console.log('status:', err?.status);
+  console.log('error:', err?.error);
+  console.log('detail:', err?.error?.detail);
+  console.log('message:', err?.message);
   
     if (registro) {
       registro.estado = 'PENDIENTE';
@@ -1040,8 +1115,12 @@ private limpiarFormulario() {
   this.dniFileName = '';
   this.dniPreview = null;
 
+
   this.fotoFiles = [];
   this.fotoPreviews = [];
+
+
+
 
   // Firma 
   this.clearSignature();
@@ -1062,6 +1141,72 @@ private limpiarFormulario() {
   return { fecha, hora };
  }
 
- 
+ /*
+ onFotosSelectedP1(ev: any) {
+  const files: File[] = Array.from(ev.target.files || []);
+  this.fotoFiles1 = files;
+  this.fotoPreviews1 = files.map(f => URL.createObjectURL(f));
+}
+
+onFotosSelectedP2(ev: any) {
+  const files: File[] = Array.from(ev.target.files || []);
+  this.fotoFiles2 = files;
+  this.fotoPreviews2 = files.map(f => URL.createObjectURL(f));
+}
+
+clearPreviewsP1() {
+  this.fotoPreviews1.forEach(u => URL.revokeObjectURL(u));
+  this.fotoPreviews1 = [];
+}
+  */
+
+async onFotosSelected(event: Event, input: HTMLInputElement) {
+  const fileList = (event.target as HTMLInputElement).files;
+  if (!fileList) return;
+
+  const selected = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+
+  const remaining = 10 - this.fotoFiles.length;
+  const toAdd = selected.slice(0, Math.max(0, remaining));
+
+  this.fotoFiles = [...this.fotoFiles, ...toAdd];
+  this.fotoPreviews = await this.filesToPreviews(this.fotoFiles);
+
+  input.value = '';
+}
+
+
+clearAllFotos(input: HTMLInputElement) {
+  this.fotoFiles = [];
+  this.fotoPreviews = [];
+  input.value = '';
+}
+
+async removeFoto(i: number, input: HTMLInputElement) {
+  this.fotoFiles.splice(i, 1);
+  this.fotoFiles = [...this.fotoFiles];
+  this.fotoPreviews = await this.filesToPreviews(this.fotoFiles);
+  input.value = '';
+}
+
+
+
+isSignatureEmpty(): boolean {
+  const canvas = this.signatureCanvas?.nativeElement as HTMLCanvasElement | undefined;
+  if (!canvas) return true;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return true;
+
+  const { width, height } = canvas;
+  const data = ctx.getImageData(0, 0, width, height).data;
+
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] !== 0) return false;
+  }
+  return true;
+}
+
+
 
 }

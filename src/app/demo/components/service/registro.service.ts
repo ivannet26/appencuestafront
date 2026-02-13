@@ -3,10 +3,14 @@ import { Registro } from '../model/Registro';
 import { EstadoRegistro } from '../model/EstadoRegistro';
 import { EncuestaApiService } from './encuesta-api.service';
 import { valorATextoBack } from '../../../shared/encuesta-detalle';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class RegistroService {
-  constructor(private encuestaApi: EncuestaApiService) {}
+  constructor(private encuestaApi: EncuestaApiService,
+    private http: HttpClient
+  ) {}
   private readonly STORAGE_KEY = 'registros';
   
 
@@ -21,6 +25,8 @@ export class RegistroService {
 
     if (idx >= 0) registros[idx] = registro;
     else registros.unshift(registro);
+
+    console.log('GUARDAR REGISTRO id=', registro?.id, 'estado=', registro?.estado);
 
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(registros));
   }
@@ -220,29 +226,17 @@ async crearFichaBack(registro: any, idControl: number): Promise<number> {
   }
 }
 
-
 /*
-async subirMedia(idFicha: number, media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null },codigoFicha: string = ''){
-  if (!media.firmaBase64) return;
-
-  const body = {
-    archivo_base64: media.firmaBase64,
-    id_ficha: idFicha,
-    codigo_ficha: codigoFicha ?? '',
-    tipo: 'firma',
-  };
-
-  await this.encuestaApi.subirArchivoBase64(body);
- }
-*/
-
  async subirMedia(
   idFicha: number,
   media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null },
-  codigoFicha: string = ''
-): Promise<{ ok: boolean; error?: any }> {
+  codigoFicha: string = ''): Promise<{ ok: boolean; error?: any }> {
 
   try {
+
+    if(media.audio){
+      await this.encuestaApi.subirAudio({idFicha,file:media.audio});
+    }
 
     if (media.firmaBase64) {
       const body = {
@@ -257,12 +251,63 @@ async subirMedia(idFicha: number, media: { dni: File | null; fotos: File[]; audi
 
     return { ok: true };
 
-  } catch (error) {
+  } catch (error: any) {
+    console.error('ERROR subirMedia:', error);
+  console.log('status:', error?.status);
+  console.log('error:', error?.error);
+  console.log('detail:', error?.error?.detail);
+  return { ok: false, error };
    
     return { ok: false, error };
   }
 }
+*/
 
+async subirMedia(
+  idFicha:number,
+  media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null },
+  codigoFicha: string = ''): Promise<{ ok: boolean; error?: any }>{
+    
+    try{
+      if(media.audio){
+        await this.encuestaApi.subirAudio({ idFicha, file: media.audio });
+      }
+
+      if(media.dni){
+        await this.encuestaApi.subirFotoArchivo({
+          idFicha,
+          file:media.dni,
+          tipoFoto:'dni',
+          origen:'app',
+        });
+      }
+
+      const fotos= (media.fotos ?? []).slice(0,10);
+      for (const f of fotos){
+        await this.encuestaApi.subirFotoArchivo({
+          idFicha,
+          file:f,
+          tipoFoto:'foto',
+          origen:'app',
+        });
+      }
+
+      if (media.firmaBase64) {
+        const body = {
+          archivo_base64: media.firmaBase64,
+          id_ficha: idFicha,
+          codigo_ficha: codigoFicha ?? '',
+          tipo: 'firma',
+        };
+        await this.encuestaApi.subirArchivoBase64(body);
+      }
+
+      return {ok:true};
+    }catch(error:any){
+      console.error('ERROR subirMedia:', error);
+      return { ok: false, error };
+    }
+  }
 
  private buildFichaPayload(registro: any, idControl: number) {
   const firmaBase64 = registro.datos?.firmaBase64Reducida ?? null; 
@@ -313,4 +358,9 @@ async subirMedia(idFicha: number, media: { dni: File | null; fotos: File[]; audi
     precision_gps: null,
   };
 }
+
+ async listarFotosPorFicha(idFicha: number): Promise<any[]> {
+  return this.encuestaApi.listarFotosPorFicha(idFicha);
+}
+ 
 }

@@ -19,4 +19,11 @@ export class ControlService {
     const baseUrl = this.configService.getApiUrl();
     return this.http.put<any>(`${baseUrl}/controles/${idControl}`, body);
   }
+
+  obtenerAudioFichaBlob(idFicha: number): Promise<Blob> {
+    const baseUrl = this.configService.getApiUrl();
+    return firstValueFrom(
+      this.http.get(`${baseUrl}/audios/${idFicha}`, { responseType: 'blob' })
+    );
+  }
 }

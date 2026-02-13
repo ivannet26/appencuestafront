@@ -165,5 +165,26 @@ export class EncuestaApiService {
     );
   }
 
+  subirAudio(data:{idFicha:number;file:File}){
+    const fd = new FormData();
+    fd.append('id_ficha',String(data.idFicha));
+    fd.append('file', data.file, data.file.name);
+    return firstValueFrom(this.http.post(this.url('/audios'),fd));
+  }
+
+  listarFotosPorFicha(idFicha: number): Promise<any[]> {
+  return firstValueFrom(this.http.get<any[]>(this.url(`/fotos/${idFicha}`)));
+  }
+
+  subirFotoArchivo(data: { idFicha: number; file: File; tipoFoto: 'dni' | 'foto' | 'firma'; origen?: string }) {
+  const fd = new FormData();
+  fd.append('id_ficha', String(data.idFicha));
+  fd.append('tipo_foto', data.tipoFoto);
+  fd.append('origen', data.origen ?? 'app');
+  fd.append('file', data.file, data.file.name);
+
+  return firstValueFrom(this.http.post<any>(this.url('/fotos'), fd));
+}
+
 
 }

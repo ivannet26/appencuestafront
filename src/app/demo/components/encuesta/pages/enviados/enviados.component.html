@@ -61,6 +61,62 @@
           Enviado: {{ mostrarFecha(preview.actualizadoEn) }}
         </div>
 
+        <div class="mb-4">
+          <div class="text-xs font-semibold text-gray-600 mb-2">Firma</div>
+          <img
+          *ngIf="getFirmaPreview(preview?.datos?.firmaBase64Reducida) as firmaSrc; else firmaNoDisponible"
+          [src]="firmaSrc"
+          alt="Firma"
+          class="w-full rounded-lg border border-gray-200 bg-white"
+          style="max-height: 220px; object-fit: contain;"
+          />
+
+
+          <ng-template #firmaNoDisponible>
+            <div class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+              No hay firma registrada
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="mb-4">
+          <div class="text-xs font-semibold text-gray-600 mb-2">Fotos</div>
+          <div *ngIf="cargandoMedia" class="text-sm text-gray-500">
+            Cargando fotos...
+          </div>
+
+          <div *ngIf="!cargandoMedia && previewDniUrl" class="mb-3">
+            <div class="text-xs font-semibold text-gray-600 mb-1">DNI</div>
+            <img
+            [src]="previewDniUrl"
+            alt="DNI"
+            class="w-full rounded-lg border border-gray-200 bg-white"
+            style="max-height: 220px; object-fit: contain;"
+            />
+          </div>
+
+          <div *ngIf="!cargandoMedia && previewFotosUrls.length">
+            <div class="text-xs font-semibold text-gray-600 mb-1">Fotos</div>
+
+            <div class="flex flex-col gap-2">
+              <img
+              *ngFor="let u of previewFotosUrls"
+              [src]="u"
+              alt="Foto"
+              class="w-full rounded-lg border border-gray-200 bg-white"
+              style="max-height: 220px; object-fit: contain;"
+              />
+            </div>
+          </div>
+
+          <div
+          *ngIf="!cargandoMedia && !previewDniUrl && previewFotosUrls.length === 0"
+          class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+          No hay fotos disponibles
+          </div>
+        </div>
+
+
         <div class="flex flex-col gap-2">
           <div
             *ngFor="let item of datosComoLista()"
@@ -71,6 +127,15 @@
 
           </div>
         </div>
+
+        <div *ngIf="audioPreviewUrl; else noAudio">
+          <audio [src]="audioPreviewUrl" controls></audio>
+        </div>
+
+        <ng-template #noAudio>
+          <small *ngIf="!loadingAudio">No hay audio registrado</small>
+          <small *ngIf="loadingAudio">Cargando audio...</small>
+        </ng-template>
       </div>
     </p-dialog>
   </div>
