@@ -655,7 +655,7 @@ private getFirmaBase64Reducida(): string | null {
     dni: this.dniFile ?? null,
     fotos: [...this.fotoFiles].slice(0, 10),
     audio: this.audioFile ?? null,
-    firmaBase64,
+    firmaBase64: firmaBase64 ?? null,
   };
  
 

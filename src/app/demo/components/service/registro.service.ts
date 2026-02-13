@@ -4,7 +4,6 @@ import { EstadoRegistro } from '../model/EstadoRegistro';
 import { EncuestaApiService } from './encuesta-api.service';
 import { valorATextoBack } from '../../../shared/encuesta-detalle';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class RegistroService {
@@ -126,9 +125,14 @@ export class RegistroService {
     registro.idFicha = idFicha;
     await this.guardarRegistro(registro);
 
-    if(tieneMedia){
-      await this.subirMedia(idFicha,media);
+    if (tieneMedia) {
+      await this.subirMedia(idFicha, {
+        ...media,
+        firmaBase64: media.firmaBase64 ?? null,
+      });
     }
+
+
 
     this.desmarcarPendienteSync(registro.id);
     return {modo:'online',tieneMedia};
@@ -263,48 +267,31 @@ async crearFichaBack(registro: any, idControl: number): Promise<number> {
 }
 */
 
-async subirMedia(
-  idFicha:number,
-  media: { dni: File | null; fotos: File[]; audio: File | null; firmaBase64?: string | null },
-  codigoFicha: string = ''): Promise<{ ok: boolean; error?: any }>{
+async subirMedia(idFicha: number, snap: {
+  dni: File | null;
+  fotos: File[];
+  audio: File | null;
+  firmaBase64: string | null;
+}): Promise<{ ok: boolean; error?: any }> {
     
     try{
-      if(media.audio){
-        await this.encuestaApi.subirAudio({ idFicha, file: media.audio });
+      // dni (1 foto)
+      if (snap.dni) {
+        await this.encuestaApi.subirFotoArchivo({ idFicha, file: snap.dni, tipoFoto: 'dni', origen: 'app' });
       }
 
-      if(media.dni){
-        await this.encuestaApi.subirFotoArchivo({
-          idFicha,
-          file:media.dni,
-          tipoFoto:'dni',
-          origen:'app',
-        });
+      // foto (1 - 10 fotos)
+      for (const f of (snap.fotos ?? [])) {
+        await this.encuestaApi.subirFotoArchivo({ idFicha, file: f, tipoFoto: 'foto', origen: 'app' });
       }
 
-      const fotos= (media.fotos ?? []).slice(0,10);
-      for (const f of fotos){
-        await this.encuestaApi.subirFotoArchivo({
-          idFicha,
-          file:f,
-          tipoFoto:'foto',
-          origen:'app',
-        });
+      if (snap.audio) {
+        await this.encuestaApi.subirAudioArchivo({ idFicha, file: snap.audio, origen: 'app' });
       }
+      
+      return { ok: true };
 
-      if (media.firmaBase64) {
-        const body = {
-          archivo_base64: media.firmaBase64,
-          id_ficha: idFicha,
-          codigo_ficha: codigoFicha ?? '',
-          tipo: 'firma',
-        };
-        await this.encuestaApi.subirArchivoBase64(body);
-      }
-
-      return {ok:true};
-    }catch(error:any){
-      console.error('ERROR subirMedia:', error);
+    }catch(error){
       return { ok: false, error };
     }
   }

@@ -186,5 +186,15 @@ export class EncuestaApiService {
   return firstValueFrom(this.http.post<any>(this.url('/fotos'), fd));
 }
 
+subirAudioArchivo(data: { idFicha: number; file: File; origen?: string }) {
+  const fd = new FormData();
+  fd.append('id_ficha', String(data.idFicha));
+  fd.append('origen', data.origen ?? 'app');
+  fd.append('file', data.file, data.file.name);
+
+  return firstValueFrom(this.http.post<any>(this.url('/audios'), fd));
+}
+
+
 
 }
