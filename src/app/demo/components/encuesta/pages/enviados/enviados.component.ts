@@ -81,7 +81,7 @@ export class EnviadosComponent {
       fotos.find(f => (f?.tipo_foto ?? '').toLowerCase() === 'dni')?.url_foto ?? null;
 
       await this.cargarAudioPreview(r.idFicha);
-      
+
     } catch (e) {
       console.error('No se pudo cargar fotos:', e);
     } finally {
@@ -100,7 +100,7 @@ export class EnviadosComponent {
   }
 
   datosComoLista() {
-    return registroAListaPreview(this.preview)
+    return registroAListaPreview(this.preview, 'enviados')
   }
 /*
 private formatearValor(

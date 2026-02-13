@@ -30,6 +30,8 @@ export type OptionSource =
   | 'riego'
   | 'agua';
 
+  const MEDIA_KEYS = new Set(['__audio', '__dniFile', '__fotos', 'firmaEstado']);
+
 
   export const ORDEN_DETALLE: Array<{
   key: string;
@@ -150,10 +152,19 @@ function resolverValor(reg: any, key: string) {
 
   return datos[key];
 }
+export type PreviewMode = 'enviados' | 'pendientes';
 
-export function registroAListaPreview(registro: Registro | null): Array<{ label: string; value: string }> {
+export function registroAListaPreview(
+  registro: Registro | null,
+  mode: PreviewMode = 'enviados'
+): Array<{ label: string; value: string }> {
   if (!registro) return [];
-  return ORDEN_DETALLE
+
+  const orden = mode === 'enviados'
+    ? ORDEN_DETALLE.filter(f => !MEDIA_KEYS.has(f.key))
+    : ORDEN_DETALLE; 
+
+  return orden
     .map(f => ({
       label: f.label,
       value: formatearValor(resolverValor(registro, f.key), f),

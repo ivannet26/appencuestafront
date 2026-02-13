@@ -63,13 +63,21 @@
 
         <div class="mb-4">
           <div class="text-xs font-semibold text-gray-600 mb-2">Firma</div>
+          
+          <ng-container
+          *ngIf="getFirmaPreview(preview?.datos?.firmaBase64Reducida) as firmaSrc; else firmaNoDisponible">
+
+          <div class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 mb-3">
+            Firma registrada
+          </div>
+
           <img
-          *ngIf="getFirmaPreview(preview?.datos?.firmaBase64Reducida) as firmaSrc; else firmaNoDisponible"
           [src]="firmaSrc"
           alt="Firma"
           class="w-full rounded-lg border border-gray-200 bg-white"
           style="max-height: 220px; object-fit: contain;"
           />
+        </ng-container>
 
 
           <ng-template #firmaNoDisponible>
@@ -128,14 +136,20 @@
           </div>
         </div>
 
-        <div *ngIf="audioPreviewUrl; else noAudio">
-          <audio [src]="audioPreviewUrl" controls></audio>
+        <div class="mb-4">
+          <div class="text-xs font-semibold text-gray-600 mb-2">Audio</div>
+        
+          <ng-container *ngIf="audioPreviewUrl; else noAudio">
+            <audio [src]="audioPreviewUrl" controls class="w-full"></audio>
+          </ng-container>
+
+          <ng-template #noAudio>
+            <div class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+              {{ loadingAudio ? 'Cargando audio...' : 'No hay audio registrado' }}
+            </div>
+          </ng-template>
         </div>
 
-        <ng-template #noAudio>
-          <small *ngIf="!loadingAudio">No hay audio registrado</small>
-          <small *ngIf="loadingAudio">Cargando audio...</small>
-        </ng-template>
       </div>
     </p-dialog>
   </div>

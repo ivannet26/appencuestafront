@@ -112,7 +112,7 @@ export class PendientesComponent {
     */
 
   datosComoLista() {
-    return registroAListaPreview(this.preview);
+    return registroAListaPreview(this.preview,'pendientes');
   }
 
 

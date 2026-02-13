@@ -195,6 +195,9 @@ subirAudioArchivo(data: { idFicha: number; file: File; origen?: string }) {
   return firstValueFrom(this.http.post<any>(this.url('/audios'), fd));
 }
 
+obtenerAudioBlob(idFicha: number) {
+  return this.http.get(this.url(`/audios/${idFicha}`), { responseType: 'blob' });
+}
 
 
 }
