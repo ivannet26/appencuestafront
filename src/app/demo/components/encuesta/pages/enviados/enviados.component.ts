@@ -32,7 +32,8 @@ export class EnviadosComponent {
 
   audioPreviewUrl: string | null = null;
   loadingAudio = false;
-
+  
+  private audioObjectUrl?: string;
 
   constructor(
     private registroService: RegistroService, 
@@ -73,13 +74,28 @@ export class EnviadosComponent {
     
     try {
       const fotos = await this.registroService.listarFotosPorFicha(r.idFicha);
+      
+      // DNI
+      const dni = (fotos ?? []).find(f => (f?.tipo_foto ?? '').toLowerCase() === 'dni');
+      this.previewDniUrl = dni ? this.fotoSrcFromApi(dni) : null;
+
+      // FOTOS
       this.previewFotosUrls = (fotos ?? [])
+      .filter(f => {
+        const t = (f?.tipo_foto ?? '').toLowerCase();
+        return t !== 'dni' && t !== 'firma'; // excluye firma
+        })
+
+        /*
       .map(f => f?.url_foto)
       .filter(Boolean);
+      */
+     .map(f => this.fotoSrcFromApi(f))
+    .filter((u): u is string => !!u);
 
-      this.previewDniUrl =
+      /*this.previewDniUrl =
       fotos.find(f => (f?.tipo_foto ?? '').toLowerCase() === 'dni')?.url_foto ?? null;
-
+*/
       await this.cargarAudioPreview(r.idFicha);
 
     } catch (e) {
@@ -151,6 +167,7 @@ private formatearValor(
   return `data:${mime};base64,${value}`;
 }
 
+
  async cargarAudioPreview(idFicha: number) {
   if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
   this.audioPreviewUrl = null;
@@ -165,6 +182,22 @@ private formatearValor(
   } finally {
     this.loadingAudio = false;
   }
+}
+
+private fotoSrcFromApi(f: any): string | null {
+  const raw = f?.url_foto;
+  if (!raw) return null;
+
+  if (typeof raw === 'string' && raw.startsWith('data:image/')) return raw;
+
+  // PNG
+  const isPng = typeof raw === 'string' && raw.startsWith('iVBOR');
+
+  // JPEG
+  const isJpg = typeof raw === 'string' && raw.startsWith('/9j/');
+  const mime = isPng ? 'image/png' : isJpg ? 'image/jpeg' : 'image/jpeg';
+
+  return `data:${mime};base64,${raw}`;
 }
 
 }
